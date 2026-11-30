@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import org.scrollia.app.api.BookAPI
 import org.scrollia.app.database.highlight.Highlight
 import org.scrollia.app.database.highlight.HighlightDao
 import org.scrollia.app.database.library.LibraryDao
@@ -105,6 +106,7 @@ class ReaderViewModel @Inject constructor(
     private val preferenceUtil: PreferenceUtil,
     private val epubParser: EpubParser,
     private val bookImporter: BookImporter,
+    private val bookAPI: BookAPI,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -250,6 +252,10 @@ class ReaderViewModel @Inject constructor(
                 }
                 loadChapterBody(initialChapterIndex)
                 if (unopenedImportId == libraryItemId) unopenedImportId = null
+                // Count Scrollia catalog opens for “most read” (imports stay local).
+                if (!libraryItem.isImported && libraryItem.bookId > 0) {
+                    bookAPI.recordRead(libraryItem.bookId)
+                }
                 delay(200L)
                 _state.update { it.copy(isLoading = false, shouldShowLoader = false) }
             } catch (exc: Exception) {
