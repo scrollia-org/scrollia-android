@@ -28,6 +28,11 @@
     <string name="filter_section_genre">Genre</string>
     <string name="filter_section_sort">Trier par</string>
     <string name="filter_option_all">Tous</string>
+    <string name="filter_add_language">Ajouter</string>
+    <plurals name="filter_languages_count">
+        <item quantity="one">%d langue</item>
+        <item quantity="other">%d langues</item>
+    </plurals>
     <string name="filter_sort_popularity">Les plus lus</string>
     <string name="filter_sort_title">Titre A–Z</string>
     <string name="filter_sort_added">Nouveautés</string>
@@ -135,6 +140,8 @@
     <string name="crash_close">Fermer</string>
     <string name="web_search">Recherche web</string>
     <string name="share">Partager</string>
+    <string name="share_book">«%1$s», de %2$s, gratuit sur Scrollia\n%3$s</string>
+    <string name="share_book_anonymous">«%1$s», gratuit sur Scrollia\n%2$s</string>
     <string name="translate">Traduire</string>
     <string name="dictionary">Signification</string>
     <string name="settings_header">Réglages</string>
@@ -164,6 +171,13 @@
     <string name="download_started">Téléchargement démarré !</string>
     <string name="detail_select_language">Langue</string>
     <string name="book_synopsis">Synopsis</string>
+    <string name="ai_short">IA</string>
+    <string name="synopsis_ai">Résumé rédigé avec l\'IA</string>
+    <string name="edition_original">Texte original</string>
+    <string name="edition_translated_by">Traduction de %1$s</string>
+    <string name="edition_human_translation">Traduction humaine</string>
+    <string name="edition_ai_translation">Traduction par IA</string>
+    <string name="edition_source">Source : %1$s</string>
     <string name="book_synopsis_not_found">Aucune synopsis disponible</string>
     <string name="attribution_source">Source</string>
     <string name="about_header">À propos</string>

@@ -53,6 +53,8 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -117,6 +119,7 @@ import org.scrollia.app.R
 import org.scrollia.app.database.library.LibraryItem
 import org.scrollia.app.database.progress.ProgressData
 import org.scrollia.app.helpers.Constants
+import org.scrollia.app.helpers.WorkShare
 import org.scrollia.app.helpers.book.BookUtils
 import org.scrollia.app.helpers.getActivity
 import org.scrollia.app.helpers.isScrollingUp
@@ -481,7 +484,33 @@ private fun LibraryLazyItem(
         navController.navigate(Screens.ReaderDetailScreen.withLibraryItemId(item.id.toString()))
     }
 
-    // Swipe actions to show book details.
+    val shareBook = {
+        if (item.isImported) {
+            WorkShare.shareFile(
+                context = context,
+                file = File(item.filePath),
+                title = item.title,
+            )
+        } else {
+            WorkShare.share(
+                context = context,
+                title = item.title,
+                author = item.authors,
+                editionOrWorkId = item.bookId,
+            )
+        }
+    }
+    // Swipe: share (link or EPUB) and open details.
+    val shareAction = SwipeAction(
+        icon = rememberVectorPainter(Icons.Outlined.Share),
+        background = MaterialTheme.colorScheme.secondary,
+        onSwipe = {
+            viewModel.viewModelScope.launch {
+                delay(250L)
+                shareBook()
+            }
+        }
+    )
     val detailsAction = SwipeAction(
         icon = painterResource(
             id = if (settingsVm.getCurrentTheme() == ThemeMode.Dark) R.drawable.ic_info else R.drawable.ic_info_white
@@ -494,6 +523,7 @@ private fun LibraryLazyItem(
 
     SwipeableActionsBox(
         modifier = modifier,
+        startActions = listOf(shareAction),
         endActions = listOf(detailsAction),
         swipeThreshold = 85.dp,
         backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.background
@@ -510,6 +540,7 @@ private fun LibraryLazyItem(
                 )
             },
             onDetailsClick = openDetails,
+            onShareClick = shareBook,
             onDeleteClick = { openDeleteDialog.value = true })
     }
 
@@ -564,6 +595,7 @@ private fun LibraryCard(
     progress: ProgressData? = null,
     onReadClick: () -> Unit,
     onDetailsClick: () -> Unit,
+    onShareClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
     val view = LocalView.current
@@ -681,6 +713,21 @@ private fun LibraryCard(
                     DropdownMenuItem(
                         text = {
                             Text(
+                                text = stringResource(id = R.string.share),
+                                fontFamily = interFont
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(imageVector = Icons.Outlined.Share, contentDescription = null)
+                        },
+                        onClick = {
+                            showMenu.value = false
+                            onShareClick()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
                                 text = stringResource(id = R.string.library_delete_button),
                                 fontFamily = interFont
                             )
@@ -785,6 +832,7 @@ fun LibraryScreenPreview() {
         coverFile = null,
         onReadClick = {},
         onDetailsClick = {},
+        onShareClick = {},
         onDeleteClick = {}
     )
 }

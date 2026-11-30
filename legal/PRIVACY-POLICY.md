@@ -11,7 +11,7 @@ Translate requests, retention, deletion, and the privacy contact.
 
 Privacy contact: **contact@scrollia.org**
 
-Effective date: **2026-10-27**
+Effective date: **2026-11-30**
 
 Any change to data collection, SDKs, server logging, backups, accounts, or
 third-party processing must be reflected in the public policy and in the Play

@@ -23,7 +23,6 @@ import org.scrollia.app.api.models.BookSet
 import org.scrollia.app.api.models.CategoryInfo
 import org.scrollia.app.api.models.ExtraInfo
 import org.scrollia.app.api.models.SiteInfo
-import org.scrollia.app.helpers.book.BookLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -89,17 +88,18 @@ class BookAPI(context: Context) {
 
     /**
      * Fetches a page of catalog books.
+     * @param languages ISO codes to include (empty = all). Joined as `languages=es,en`.
      * @param sort API sort: popular | title | author | added (same as GET /books).
      */
     suspend fun getAllBooks(
         page: Long,
-        bookLanguage: BookLanguage = BookLanguage.AllBooks,
+        languages: Set<String> = emptySet(),
         topic: String? = null,
         sort: String = "popular"
     ): Result<BookSet> {
         var url = "${baseApiUrl}?page=$page&sort=$sort"
-        if (bookLanguage != BookLanguage.AllBooks) {
-            url += "&languages=${bookLanguage.isoCode}"
+        if (languages.isNotEmpty()) {
+            url += "&languages=${languages.joinToString(",")}"
         }
         if (!topic.isNullOrEmpty()) {
             url += "&topic=$topic"
@@ -166,11 +166,11 @@ class BookAPI(context: Context) {
      * [MalformedResponseException] otherwise.
      */
     suspend fun getCategories(
-        bookLanguage: BookLanguage = BookLanguage.AllBooks
+        languages: Set<String> = emptySet()
     ): Result<List<CategoryInfo>> {
         var url = categoriesApiUrl
-        if (bookLanguage != BookLanguage.AllBooks) {
-            url += "?languages=${bookLanguage.isoCode}"
+        if (languages.isNotEmpty()) {
+            url += "?languages=${languages.joinToString(",")}"
         }
         val request = Request.Builder().get().url(url).build()
         return makeApiRequest(request, ListSerializer(CategoryInfo.serializer()))

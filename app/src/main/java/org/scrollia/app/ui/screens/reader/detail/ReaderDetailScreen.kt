@@ -88,6 +88,7 @@ import org.scrollia.app.R
 import org.scrollia.app.database.progress.ProgressData
 import org.scrollia.app.helpers.NetworkObserver
 import org.scrollia.app.helpers.weakHapticFeedback
+import org.scrollia.app.ui.common.AiMark
 import org.scrollia.app.ui.common.CustomTopAppBar
 import org.scrollia.app.ui.common.ProgressDots
 import org.scrollia.app.ui.common.RecoverableError
@@ -230,6 +231,7 @@ private fun ReaderDetailScaffold(
             item(key = "synopsis_heading") {
                 SectionHeading(
                     text = stringResource(id = R.string.book_synopsis),
+                    aiMark = state.synopsisAi,
                     modifier = Modifier
                         .detailColumn()
                         .padding(top = 36.dp, bottom = 10.dp)
@@ -459,9 +461,21 @@ private fun CaptionText(text: String, modifier: Modifier = Modifier, color: Colo
 }
 
 @Composable
-private fun SectionHeading(text: String, modifier: Modifier = Modifier) {
+private fun SectionHeading(
+    text: String,
+    modifier: Modifier = Modifier,
+    aiMark: Boolean = false,
+) {
     Column(modifier = modifier) {
-        CaptionText(text = text)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CaptionText(text = text)
+            if (aiMark) {
+                AiMark(fullLabel = stringResource(id = R.string.synopsis_ai))
+            }
+        }
         HorizontalDivider(
             modifier = Modifier.padding(top = 8.dp),
             color = MaterialTheme.colorScheme.outlineVariant

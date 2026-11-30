@@ -37,6 +37,11 @@
     <string name="filter_section_genre">Genre</string>
     <string name="filter_section_sort">Sort by</string>
     <string name="filter_option_all">All</string>
+    <string name="filter_add_language">Add</string>
+    <plurals name="filter_languages_count">
+        <item quantity="one">%d language</item>
+        <item quantity="other">%d languages</item>
+    </plurals>
     <string name="filter_sort_popularity">Most read</string>
     <string name="filter_sort_added">Just added</string>
     <string name="filter_sort_title">Title A–Z</string>
@@ -159,6 +164,9 @@
     <string name="crash_close">Close</string>
     <string name="web_search">Web Search</string>
     <string name="share">Share</string>
+    <!-- Catalog / library share payload (DESIGN.md §22); %3$s / %2$s is the book.html URL. -->
+    <string name="share_book">“%1$s”, by %2$s — free on Scrollia\n%3$s</string>
+    <string name="share_book_anonymous">“%1$s” — free on Scrollia\n%2$s</string>
     <string name="translate">Translate</string>
     <string name="dictionary">Meaning</string>
 
@@ -194,6 +202,15 @@
     <string name="download_started">Download Started!</string>
     <string name="detail_select_language">Language</string>
     <string name="book_synopsis">Synopsis</string>
+    <!-- AI mark next to synopsis / edition credit (DESIGN.md §24.1). -->
+    <string name="ai_short">AI</string>
+    <string name="synopsis_ai">Synopsis written with AI</string>
+    <!-- Edition provenance under the download button (DESIGN.md §24.1). -->
+    <string name="edition_original">Original text</string>
+    <string name="edition_translated_by">Translated by %1$s</string>
+    <string name="edition_human_translation">Human translation</string>
+    <string name="edition_ai_translation">AI translation</string>
+    <string name="edition_source">Source: %1$s</string>
     <string name="book_synopsis_not_found">No synopsis available</string>
     <string name="attribution_source">Source</string>
 

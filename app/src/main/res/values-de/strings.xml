@@ -28,6 +28,11 @@
     <string name="filter_section_genre">Genre</string>
     <string name="filter_section_sort">Sortieren nach</string>
     <string name="filter_option_all">Alle</string>
+    <string name="filter_add_language">Hinzufügen</string>
+    <plurals name="filter_languages_count">
+        <item quantity="one">%d Sprache</item>
+        <item quantity="other">%d Sprachen</item>
+    </plurals>
     <string name="filter_sort_popularity">Meistgelesen</string>
     <string name="filter_sort_title">Titel A–Z</string>
     <string name="filter_sort_added">Neu hinzugefügt</string>
@@ -135,6 +140,8 @@
     <string name="crash_close">Schließen</string>
     <string name="web_search">Websuche</string>
     <string name="share">Teilen</string>
+    <string name="share_book">„%1$s“ von %2$s — kostenlos bei Scrollia\n%3$s</string>
+    <string name="share_book_anonymous">„%1$s“ — kostenlos bei Scrollia\n%2$s</string>
     <string name="translate">Übersetzen</string>
     <string name="dictionary">Bedeutung</string>
     <string name="settings_header">Einstellungen</string>
@@ -164,6 +171,13 @@
     <string name="download_started">Download gestartet!</string>
     <string name="detail_select_language">Sprache</string>
     <string name="book_synopsis">Kurzinhalt</string>
+    <string name="ai_short">KI</string>
+    <string name="synopsis_ai">Inhaltsangabe mit KI verfasst</string>
+    <string name="edition_original">Originaltext</string>
+    <string name="edition_translated_by">Übersetzt von %1$s</string>
+    <string name="edition_human_translation">Menschliche Übersetzung</string>
+    <string name="edition_ai_translation">KI-Übersetzung</string>
+    <string name="edition_source">Quelle: %1$s</string>
     <string name="book_synopsis_not_found">Keine Inhaltsangabe verfügbar</string>
     <string name="attribution_source">Quelle</string>
     <string name="about_header">Über</string>

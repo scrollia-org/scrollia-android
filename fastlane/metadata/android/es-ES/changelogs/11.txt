@@ -1,0 +1,6 @@
+• Idiomas del catálogo reales, con filtros de varias lenguas
+• Ordenar por más leídos o recién llegados
+• Compartir enlace de Scrollia desde la ficha y Mis libros (los importados comparten el EPUB)
+• Limpiar filtros cuando el catálogo queda vacío
+• Aviso cuando una traducción o sinopsis está hecha con IA
+• Conteos anónimos de lectura para destacar lo más leído

@@ -1,0 +1,6 @@
+• Catalog languages from the live catalog, with multi-select filters
+• Sort by most read or just added
+• Share a Scrollia link from the book page and My books (imported books share the EPUB file)
+• Clear filters when the catalog is empty
+• Notice when a translation or synopsis was made with AI
+• Anonymous read counts help surface popular books

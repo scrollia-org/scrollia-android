@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -60,6 +61,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,6 +78,8 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -86,11 +90,15 @@ import androidx.navigation.NavController
 import org.scrollia.app.MainActivity
 import org.scrollia.app.R
 import org.scrollia.app.api.models.Edition
+import org.scrollia.app.api.models.isAiTranslation
 import org.scrollia.app.api.models.withEdition
 import org.scrollia.app.helpers.Utils
+import org.scrollia.app.helpers.WorkShare
 import org.scrollia.app.helpers.book.BookUtils
 import org.scrollia.app.helpers.getActivity
+import org.scrollia.app.helpers.splitSynopsisNote
 import org.scrollia.app.helpers.weakHapticFeedback
+import org.scrollia.app.ui.common.AiMark
 import org.scrollia.app.ui.common.BookDetailTopUI
 import org.scrollia.app.ui.common.NetworkError
 import org.scrollia.app.ui.common.ProgressDots
@@ -102,6 +110,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.scrollia.app.helpers.book.BookLanguage
+import java.net.URI
 
 
 @Composable
@@ -126,15 +135,18 @@ fun BookDetailScreen(
                     .padding(paddingValues)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                BookDetailTopBar(onBackClicked = {
-                    navController.navigateUp()
-                })
+                var shareAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+                BookDetailTopBar(
+                    onBackClicked = { navController.navigateUp() },
+                    onShareClicked = shareAction
+                )
 
                 Crossfade(
                     targetState = state.isLoading,
                     label = "BookDetailLoadingCrossFade"
                 ) { isLoading ->
                     if (isLoading) {
+                        LaunchedEffect(Unit) { shareAction = null }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -145,6 +157,7 @@ fun BookDetailScreen(
                         }
                     } else {
                         if (state.error != null) {
+                            LaunchedEffect(Unit) { shareAction = null }
                             NetworkError(onRetryClicked = {
                                 viewModel.getBookDetails(bookId)
                             })
@@ -152,7 +165,8 @@ fun BookDetailScreen(
                             BookDetailContents(
                                 viewModel = viewModel,
                                 navController = navController,
-                                snackBarHostState = snackBarHostState
+                                snackBarHostState = snackBarHostState,
+                                onShareReady = { shareAction = it }
                             )
                         }
                     }
@@ -166,7 +180,8 @@ fun BookDetailScreen(
 private fun BookDetailContents(
     viewModel: BookDetailViewModel,
     navController: NavController,
-    snackBarHostState: SnackbarHostState
+    snackBarHostState: SnackbarHostState,
+    onShareReady: ((() -> Unit)?) -> Unit,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -189,6 +204,21 @@ private fun BookDetailContents(
     val displayBook = remember(book, selectedEditionId) {
         book.withEdition(selectedEditionId)
     }
+    val authors = remember { BookUtils.getAuthorsAsString(book.authors) }
+    LaunchedEffect(displayBook.id, displayBook.title, authors) {
+        onShareReady {
+            WorkShare.share(
+                context = context,
+                title = displayBook.title,
+                author = authors,
+                editionOrWorkId = displayBook.id,
+                language = displayBook.languages.firstOrNull(),
+            )
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { onShareReady(null) }
+    }
     // The library stores edition ids; refresh the item when the selected
     // edition changes so the button reflects that edition's download state.
     LaunchedEffect(displayBook.id) {
@@ -204,8 +234,6 @@ private fun BookDetailContents(
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
     ) {
-        val authors = remember { BookUtils.getAuthorsAsString(book.authors) }
-
         BookDetailTopUI(
             title = displayBook.title,
             authors = authors,
@@ -309,32 +337,138 @@ private fun BookDetailContents(
             }
         }
 
-        Text(
-            text = stringResource(id = R.string.book_synopsis),
-            modifier = Modifier.padding(start = 13.dp, end = 8.dp),
-            fontSize = 18.sp,
-            fontFamily = frauncesFont,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+        val selectedEdition = editions.firstOrNull { it.id == displayBook.id }
+            ?: editions.firstOrNull { it.id == selectedEditionId }
+        if (selectedEdition != null) {
+            EditionProvenance(edition = selectedEdition)
+        }
 
-        val synopsis = state.extraInfo.description
+        val rawSynopsis = state.extraInfo.description
             .takeIf { state.extraInfoBookId == displayBook.id && it.isNotEmpty() }
             ?.replace(
                 Regex("(?m)^Source:"),
                 stringResource(id = R.string.attribution_source)
             )
-        if (synopsis != null) {
+        val parts = rawSynopsis?.let { splitSynopsisNote(it) }
+
+        Row(
+            modifier = Modifier.padding(start = 13.dp, end = 8.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
-                text = synopsis,
+                text = stringResource(id = R.string.book_synopsis),
+                fontSize = 18.sp,
+                fontFamily = frauncesFont,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (parts?.ai == true) {
+                AiMark(fullLabel = stringResource(id = R.string.synopsis_ai))
+            }
+        }
+
+        if (parts != null && parts.body.isNotEmpty()) {
+            Text(
+                text = parts.body,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                 fontFamily = literataFont,
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onBackground,
             )
+            if (parts.attribution.isNotEmpty()) {
+                Text(
+                    text = parts.attribution,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+                    fontFamily = interFont,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else {
             NoSynopsisUI()
         }
+    }
+}
+
+/**
+ * Honest provenance under the download action (DESIGN.md §24.1): original,
+ * human translation, or AI translation — soft ink, gold sparkle only for AI.
+ */
+@Composable
+private fun EditionProvenance(edition: Edition) {
+    val credit = editionCreditLine(edition)
+    val ai = edition.isAiTranslation()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 4.dp)
+            .semantics { contentDescription = credit },
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (ai) {
+            Icon(
+                imageVector = ImageVector.vectorResource(id = R.drawable.ic_ai_mark),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(16.dp)
+            )
+        }
+        Text(
+            text = credit,
+            modifier = Modifier.weight(1f),
+            fontFamily = interFont,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun editionCreditLine(edition: Edition): String {
+    val kind = when {
+        edition.isAiTranslation() -> stringResource(id = R.string.edition_ai_translation)
+        edition.process == "human" || humanTranslators(edition).isNotEmpty() -> {
+            val names = humanTranslators(edition)
+            if (names.isNotEmpty()) {
+                stringResource(id = R.string.edition_translated_by, names)
+            } else {
+                stringResource(id = R.string.edition_human_translation)
+            }
+        }
+        else -> stringResource(id = R.string.edition_original)
+    }
+    val source = sourceLabel(edition) ?: return kind
+    return "$kind · ${stringResource(id = R.string.edition_source, source)}"
+}
+
+private fun humanTranslators(edition: Edition): String =
+    edition.translators
+        .map { it.name.trim() }
+        .filter { it.isNotBlank() && !it.equals("Scrollia", ignoreCase = true) }
+        .map { name ->
+            val parts = name.split(',').map(String::trim).filter { it.isNotEmpty() }
+            if (parts.size == 2) "${parts[1]} ${parts[0]}" else name
+        }
+        .joinToString(", ")
+
+private fun sourceLabel(edition: Edition): String? {
+    val host = runCatching { edition.sourceUrl?.let { URI(it).host.orEmpty().lowercase() } }
+        .getOrNull()
+        .orEmpty()
+    return when {
+        "gutenberg.org" in host -> "Project Gutenberg"
+        "standardebooks.org" in host -> "Standard Ebooks"
+        "liberliber.it" in host -> "Liber Liber"
+        "wikisource.org" in host -> "Wikisource"
+        edition.source == "gutenberg" -> "Project Gutenberg"
+        edition.source == "standardebooks" -> "Standard Ebooks"
+        edition.source == "liberliber" || edition.source == "manuzio" -> "Liber Liber"
+        else -> null
     }
 }
 
@@ -520,12 +654,15 @@ private fun MiddleBar(
 }
 
 @Composable
-private fun BookDetailTopBar(onBackClicked: () -> Unit) {
+private fun BookDetailTopBar(
+    onBackClicked: () -> Unit,
+    onShareClicked: (() -> Unit)?,
+) {
     val view = LocalView.current
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .padding(horizontal = 22.dp, vertical = 16.dp)
+                .padding(start = 22.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
                 .clickable {
@@ -553,6 +690,28 @@ private fun BookDetailTopBar(onBackClicked: () -> Unit) {
         )
 
         Spacer(modifier = Modifier.weight(1f))
+
+        if (onShareClicked != null) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 8.dp, end = 22.dp, top = 16.dp, bottom = 16.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
+                    .clickable {
+                        view.weakHapticFeedback()
+                        onShareClicked()
+                    }
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Share,
+                    contentDescription = stringResource(id = R.string.share),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.width(70.dp))
+        }
     }
 }
 

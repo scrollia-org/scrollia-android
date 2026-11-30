@@ -16,7 +16,6 @@
 
 package org.scrollia.app.ui.screens.home.viewmodels
 
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +51,8 @@ sealed class UserAction {
     data class TextFieldInput(val text: String) : UserAction()
 
     data class ApplyFilters(
-        val language: BookLanguage,
+        /** ISO codes to include; empty means every catalog language. */
+        val languages: Set<String>,
         val genre: String?,
         val sortOption: SortOption
     ) : UserAction()
@@ -74,8 +74,9 @@ class HomeViewModel @Inject constructor(
     progressDao: ProgressDao,
     private val bookCoverCache: BookCoverCache,
 ) : ViewModel() {
-    private val _language: MutableState<BookLanguage> = mutableStateOf(getPreferredLanguage())
-    val language: State<BookLanguage> = _language
+    private val _languages = mutableStateOf(loadPreferredLanguages())
+    /** Selected catalog language ISO codes; empty = all languages. */
+    val languages: State<Set<String>> = _languages
 
     var genre by mutableStateOf<String?>(null)
         private set
@@ -92,7 +93,7 @@ class HomeViewModel @Inject constructor(
         private set
 
     val filtersActive: Boolean
-        get() = language.value != BookLanguage.AllBooks ||
+        get() = languages.value.isNotEmpty() ||
                 genre != null || sortOption != SortOption.POPULARITY
 
     // Books in progress for the "Continue reading" rail; empty hides the rail.
@@ -110,7 +111,7 @@ class HomeViewModel @Inject constructor(
         if (page == 1L) delay(400L)
         bookAPI.getAllBooks(
             page = page,
-            bookLanguage = language.value,
+            languages = languages.value,
             topic = genre,
             sort = sortOption.apiValue
         ).map { bookSet ->
@@ -187,17 +188,18 @@ class HomeViewModel @Inject constructor(
             UserAction.SearchIconClicked -> search.open()
             is UserAction.TextFieldInput -> search.onTextChange(userAction.text)
             is UserAction.ApplyFilters -> {
-                val languageChanged = userAction.language != language.value
-                val changed = languageChanged ||
+                val languagesChanged = userAction.languages != languages.value
+                val changed = languagesChanged ||
                         userAction.genre != genre || userAction.sortOption != sortOption
                 if (!changed) return
-                _language.value = userAction.language
+                _languages.value = userAction.languages
                 preferenceUtil.putString(
-                    PreferenceUtil.PREFERRED_BOOK_LANG_STR, userAction.language.isoCode
+                    PreferenceUtil.PREFERRED_BOOK_LANG_STR,
+                    encodeLanguages(userAction.languages)
                 )
                 genre = userAction.genre
                 sortOption = userAction.sortOption
-                if (languageChanged) loadGenres()
+                if (languagesChanged) loadGenres()
                 catalog.reset()
                 catalog.loadNext()
             }
@@ -223,23 +225,39 @@ class HomeViewModel @Inject constructor(
         genresRequested = true
         viewModelScope.launch {
             // Null hides the genre filter section.
-            genreOptions = bookAPI.getCategories(language.value)
+            genreOptions = bookAPI.getCategories(languages.value)
                 .getOrNull()
                 ?.filter { it.count > 0 }
             genresRequested = genreOptions != null
         }
     }
 
-    private fun getPreferredLanguage(): BookLanguage {
-        val isoCode = preferenceUtil.getString(
+    private fun loadPreferredLanguages(): Set<String> {
+        val raw = preferenceUtil.getString(
             PreferenceUtil.PREFERRED_BOOK_LANG_STR,
             BookLanguage.AllBooks.isoCode
         )
-        return BookLanguage.fromIso(isoCode)
+        return decodeLanguages(raw)
     }
 
-    private companion object {
+    companion object {
         // Books the catalog never lists.
-        val HIDDEN_BOOK_IDS = setOf(1513)
+        private val HIDDEN_BOOK_IDS = setOf(1513)
+
+        /** Persist empty as `all`; otherwise comma-separated ISO codes. */
+        fun encodeLanguages(codes: Set<String>): String =
+            if (codes.isEmpty()) BookLanguage.AllBooks.isoCode
+            else codes.sorted().joinToString(",")
+
+        /** Accepts legacy single codes and comma-separated multi-select. */
+        fun decodeLanguages(raw: String?): Set<String> {
+            if (raw.isNullOrBlank() || raw.equals(BookLanguage.AllBooks.isoCode, ignoreCase = true)) {
+                return emptySet()
+            }
+            return raw.split(",")
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() && it != BookLanguage.AllBooks.isoCode }
+                .toSet()
+        }
     }
 }

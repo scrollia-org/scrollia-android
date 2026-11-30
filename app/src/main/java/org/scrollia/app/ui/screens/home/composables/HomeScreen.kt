@@ -75,6 +75,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
@@ -101,6 +102,7 @@ import org.scrollia.app.ui.common.NoBooksAvailable
 import org.scrollia.app.ui.common.ProgressDots
 import org.scrollia.app.ui.navigation.Screens
 import org.scrollia.app.ui.screens.home.viewmodels.HomeViewModel
+import org.scrollia.app.ui.screens.home.viewmodels.SortOption
 import org.scrollia.app.ui.screens.home.viewmodels.UserAction
 import org.scrollia.app.ui.screens.main.bottomNavPadding
 import org.scrollia.app.ui.theme.frauncesFont
@@ -131,13 +133,13 @@ fun HomeScreen(navController: NavController, networkStatus: NetworkObserver.Stat
     val showFilterSheet = remember { mutableStateOf(false) }
     HomeFilterSheet(
         showSheet = showFilterSheet,
-        currentLanguage = viewModel.language.value,
+        currentLanguages = viewModel.languages.value,
         currentGenre = viewModel.genre,
         currentSort = viewModel.sortOption,
         languageOptions = viewModel.languageOptions,
         genreOptions = viewModel.genreOptions,
-        onApply = { language, genre, sort ->
-            viewModel.onAction(UserAction.ApplyFilters(language, genre, sort))
+        onApply = { languages, genre, sort ->
+            viewModel.onAction(UserAction.ApplyFilters(languages, genre, sort))
         }
     )
 
@@ -188,7 +190,7 @@ private fun HomeScreenScaffold(
                         })
                     } else {
                         HomeTopAppBar(
-                            bookLanguage = viewModel.language.value,
+                            languages = viewModel.languages.value,
                             filtersActive = viewModel.filtersActive,
                             onSearchIconClicked = {
                                 viewModel.onAction(UserAction.SearchIconClicked)
@@ -264,6 +266,16 @@ private fun HomeScreenContents(
                 onRetry = { viewModel.retryCatalog() },
                 onLoadNextItems = { viewModel.loadNextItems() },
                 onOpenBook = onOpenBook,
+                filtersActive = viewModel.filtersActive,
+                onClearFilters = {
+                    viewModel.onAction(
+                        UserAction.ApplyFilters(
+                            languages = emptySet(),
+                            genre = null,
+                            sortOption = SortOption.POPULARITY
+                        )
+                    )
+                },
                 header = {
                     ContinueReadingRail(
                         items = viewModel.continueReading,
@@ -286,6 +298,8 @@ private fun AllBooksList(
     onRetry: () -> Unit,
     onLoadNextItems: () -> Unit,
     onOpenBook: (Book) -> Unit,
+    filtersActive: Boolean,
+    onClearFilters: () -> Unit,
     header: @Composable () -> Unit
 ) {
     // The header (Continue reading) stays reachable whatever the catalog's state: a catalog
@@ -313,7 +327,10 @@ private fun AllBooksList(
             when (content) {
                 ContentState.LOADING -> BookItemShimmerLoader()
                 ContentState.EMPTY -> NoBooksAvailable(
-                    text = stringResource(id = R.string.catalog_empty)
+                    text = stringResource(id = R.string.catalog_empty),
+                    actionLabel = stringResource(id = R.string.filter_clear)
+                        .takeIf { filtersActive },
+                    onAction = onClearFilters.takeIf { filtersActive }
                 )
                 else -> LoadFailureState(failure = catalogState.failure!!, onRetry = onRetry)
             }
@@ -397,11 +414,20 @@ private fun BookGrid(
 
 @Composable
 private fun HomeTopAppBar(
-    bookLanguage: BookLanguage,
+    languages: Set<String>,
     filtersActive: Boolean,
     onSearchIconClicked: () -> Unit,
     onFilterIconClicked: () -> Unit,
 ) {
+    val title = when {
+        languages.isEmpty() -> stringResource(id = R.string.home_header)
+        languages.size == 1 -> BookLanguage.endonym(languages.first())
+        else -> pluralStringResource(
+            id = R.plurals.filter_languages_count,
+            count = languages.size,
+            languages.size
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -410,8 +436,7 @@ private fun HomeTopAppBar(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = if (bookLanguage == BookLanguage.AllBooks)
-                stringResource(id = R.string.home_header) else bookLanguage.name,
+            text = title,
             fontSize = 28.sp,
             color = MaterialTheme.colorScheme.onBackground,
             fontFamily = frauncesFont

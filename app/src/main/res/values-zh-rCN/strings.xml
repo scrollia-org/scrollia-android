@@ -28,6 +28,10 @@
     <string name="filter_section_genre">类型</string>
     <string name="filter_section_sort">排序</string>
     <string name="filter_option_all">全部</string>
+    <string name="filter_add_language">添加</string>
+    <plurals name="filter_languages_count">
+        <item quantity="other">%d 种语言</item>
+    </plurals>
     <string name="filter_sort_popularity">最多阅读</string>
     <string name="filter_sort_title">标题 A–Z</string>
     <string name="filter_sort_added">最新上架</string>
@@ -135,6 +139,8 @@
     <string name="crash_close">关闭</string>
     <string name="web_search">网页搜索</string>
     <string name="share">分享</string>
+    <string name="share_book">《%1$s》，%2$s — 在 Scrollia 免费阅读\n%3$s</string>
+    <string name="share_book_anonymous">《%1$s》— 在 Scrollia 免费阅读\n%2$s</string>
     <string name="translate">翻译</string>
     <string name="dictionary">释义</string>
     <string name="settings_header">设置</string>
@@ -164,6 +170,13 @@
     <string name="download_started">已开始下载！</string>
     <string name="detail_select_language">语言</string>
     <string name="book_synopsis">简介</string>
+    <string name="ai_short">AI</string>
+    <string name="synopsis_ai">简介由 AI 撰写</string>
+    <string name="edition_original">原文</string>
+    <string name="edition_translated_by">译者：%1$s</string>
+    <string name="edition_human_translation">人工翻译</string>
+    <string name="edition_ai_translation">AI 翻译</string>
+    <string name="edition_source">来源：%1$s</string>
     <string name="book_synopsis_not_found">暂无简介</string>
     <string name="attribution_source">来源</string>
     <string name="about_header">关于</string>

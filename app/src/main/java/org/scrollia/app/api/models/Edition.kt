@@ -21,9 +21,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * One language edition of a catalog work (a single Gutenberg id).
+ * One language edition of a catalog work (a single Gutenberg / Scrollia id).
  * The API groups editions into works: /books returns one entry per work
  * and carries the language variants in [Book.editions].
+ *
+ * Provenance (`origin`, `process`, `human_reviewed`) drives the detail
+ * notice under the download button (docs/DESIGN.md §24.1).
  */
 @Keep
 @Serializable
@@ -37,5 +40,22 @@ data class Edition(
     @SerialName("download_count")
     val downloadCount: Int = 0,
     @SerialName("formats")
-    val formats: Formats
+    val formats: Formats,
+    @SerialName("origin")
+    val origin: String? = null,
+    /** `ai-assisted`, `human`, or absent for historical editions. */
+    @SerialName("process")
+    val process: String? = null,
+    @SerialName("human_reviewed")
+    val humanReviewed: Boolean? = null,
+    @SerialName("translators")
+    val translators: List<Translator> = emptyList(),
+    @SerialName("source")
+    val source: String? = null,
+    @SerialName("source_url")
+    val sourceUrl: String? = null,
 )
+
+/** True when this edition is a Scrollia AI translation (reviewed or not). */
+fun Edition.isAiTranslation(): Boolean =
+    !process.isNullOrBlank() && process != "human"

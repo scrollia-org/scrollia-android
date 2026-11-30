@@ -29,6 +29,7 @@ import org.scrollia.app.epub.EpubParser
 import org.scrollia.app.epub.models.EpubChapter
 import org.scrollia.app.helpers.NetworkObserver
 import org.scrollia.app.helpers.book.BookCoverCache
+import org.scrollia.app.helpers.splitSynopsisNote
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -45,27 +46,14 @@ data class ReaderDetailScreenState(
     val title: String = "",
     val authors: String = "",
     val description: String = "",
+    /** Wikipedia CC BY-SA line; empty when the synopsis is own/AI (mark instead). */
     val descriptionNote: String = "",
+    /** Own AI synopsis: show §24.1 mark beside the heading, not a footer line. */
+    val synopsisAi: Boolean = false,
     val coverImage: Any? = null,
     val chapters: List<EpubChapter> = emptyList(),
     val error: String? = null,
 )
-
-// The API appends the synopsis attribution as its last paragraph (backend/api/main.py,
-// ATTRIBUTION and ATTRIBUTION_OWN_AI); it must stay visible when the synopsis is folded.
-private val SYNOPSIS_NOTE = Regex(
-    "^(?:(?:Source|Fuente): Wikipedia .*|Synopsis written with AI\\.|Sinopsis redactada con IA\\.)$"
-)
-
-internal fun splitSynopsisNote(description: String): Pair<String, String> {
-    val body = description.substringBeforeLast("\n\n", missingDelimiterValue = "")
-    val last = description.substringAfterLast("\n\n").trim()
-    return if (body.isNotBlank() && SYNOPSIS_NOTE.matches(last)) {
-        body.trim() to last
-    } else {
-        description.trim() to ""
-    }
-}
 
 @HiltViewModel
 class ReaderDetailViewModel @Inject constructor(
@@ -104,13 +92,13 @@ class ReaderDetailViewModel @Inject constructor(
                     libraryItem.filePath,
                     shouldUseToc = !isInternalChineseBook
                 )
-                val (description, descriptionNote) =
-                    splitSynopsisNote(extraInfo?.description.orEmpty())
+                val parts = splitSynopsisNote(extraInfo?.description.orEmpty())
                 state = state.copy(
                     title = libraryItem.title,
                     authors = libraryItem.authors,
-                    description = description,
-                    descriptionNote = descriptionNote,
+                    description = parts.body,
+                    descriptionNote = parts.attribution,
+                    synopsisAi = parts.ai,
                     coverImage = cachedCover ?: extraInfo?.coverImage ?: epubBook.coverImage,
                     chapters = epubBook.chapters,
                 )
