@@ -1,6 +1,7 @@
 package org.scrollia.app.helpers.book
 
 import androidx.annotation.Keep
+import java.util.Locale
 
 @Keep
 sealed class BookLanguage(val name: String, val isoCode: String) {
@@ -8,6 +9,26 @@ sealed class BookLanguage(val name: String, val isoCode: String) {
     companion object {
         fun getAllLanguages() =
             BookLanguage::class.sealedSubclasses.mapNotNull { it.objectInstance }
+
+        /** Resolve an ISO 639 code to a known language, or [AllBooks] if unknown/blank. */
+        fun fromIso(code: String?): BookLanguage {
+            if (code.isNullOrBlank() || code.equals(AllBooks.isoCode, ignoreCase = true)) {
+                return AllBooks
+            }
+            return getAllLanguages().find { it.isoCode.equals(code, ignoreCase = true) }
+                ?: AllBooks
+        }
+
+        /** Language name in that language (endonym), e.g. "Español" / "English". */
+        fun endonym(code: String): String = when (code.lowercase()) {
+            "es" -> "Español"
+            "en" -> "English"
+            "zh" -> "中文"
+            else -> Locale.forLanguageTag(code)
+                .getDisplayLanguage(Locale.forLanguageTag(code))
+                .replaceFirstChar { it.uppercase() }
+                .ifBlank { code }
+        }
     }
 
     @Keep
@@ -48,6 +69,9 @@ sealed class BookLanguage(val name: String, val isoCode: String) {
 
     @Keep
     data object Latin : BookLanguage("Latin", "la")
+
+    @Keep
+    data object Polish : BookLanguage("Polish", "pl")
 
     @Keep
     data object Portuguese : BookLanguage("Portuguese", "pt")

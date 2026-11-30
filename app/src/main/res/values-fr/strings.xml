@@ -28,8 +28,9 @@
     <string name="filter_section_genre">Genre</string>
     <string name="filter_section_sort">Trier par</string>
     <string name="filter_option_all">Tous</string>
-    <string name="filter_sort_popularity">Popularité</string>
+    <string name="filter_sort_popularity">Les plus lus</string>
     <string name="filter_sort_title">Titre A–Z</string>
+    <string name="filter_sort_added">Nouveautés</string>
     <string name="filter_sort_author">Auteur A–Z</string>
     <string name="filter_apply">Appliquer</string>
     <string name="filter_clear">Effacer les filtres</string>

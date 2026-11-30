@@ -28,8 +28,9 @@
     <string name="filter_section_genre">类型</string>
     <string name="filter_section_sort">排序</string>
     <string name="filter_option_all">全部</string>
-    <string name="filter_sort_popularity">热门</string>
+    <string name="filter_sort_popularity">最多阅读</string>
     <string name="filter_sort_title">标题 A–Z</string>
+    <string name="filter_sort_added">最新上架</string>
     <string name="filter_sort_author">作者 A–Z</string>
     <string name="filter_apply">应用</string>
     <string name="filter_clear">清除筛选</string>

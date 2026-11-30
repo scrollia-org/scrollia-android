@@ -63,7 +63,7 @@ import org.scrollia.app.ui.theme.interFont
 /**
  * Unified filter sheet for the Home catalog: language, genre (non-empty
  * categories reported by the backend) and sort order. Selections are local
- * until the user taps Apply.
+ * until the user taps Apply. Languages come from GET /site.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -72,6 +72,7 @@ fun HomeFilterSheet(
     currentLanguage: BookLanguage,
     currentGenre: String?,
     currentSort: SortOption,
+    languageOptions: List<BookLanguage>,
     genreOptions: List<CategoryInfo>?,
     onApply: (BookLanguage, String?, SortOption) -> Unit
 ) {
@@ -115,26 +116,31 @@ fun HomeFilterSheet(
                 )
 
                 FilterSectionHeader(titleRes = R.string.filter_section_language)
-                Row {
+                FlowRow {
                     FilterChip(
                         selected = language == BookLanguage.AllBooks,
-                        onClick = { language = BookLanguage.AllBooks },
+                        onClick = {
+                            if (language != BookLanguage.AllBooks) genre = null
+                            language = BookLanguage.AllBooks
+                        },
                         label = {
                             Text(stringResource(id = R.string.filter_option_all), fontFamily = interFont)
                         },
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
                     )
-                    FilterChip(
-                        selected = language == BookLanguage.Spanish,
-                        onClick = { language = BookLanguage.Spanish },
-                        label = { Text("Español", fontFamily = interFont) },
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    FilterChip(
-                        selected = language == BookLanguage.English,
-                        onClick = { language = BookLanguage.English },
-                        label = { Text("English", fontFamily = interFont) }
-                    )
+                    languageOptions.forEach { option ->
+                        FilterChip(
+                            selected = language == option,
+                            onClick = {
+                                if (language != option) genre = null
+                                language = option
+                            },
+                            label = {
+                                Text(BookLanguage.endonym(option.isoCode), fontFamily = interFont)
+                            },
+                            modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
+                        )
+                    }
                 }
 
                 if (genreOptions != null) {
@@ -167,14 +173,22 @@ fun HomeFilterSheet(
                 }
 
                 FilterSectionHeader(titleRes = R.string.filter_section_sort)
-                Row {
+                FlowRow {
                     FilterChip(
                         selected = sort == SortOption.POPULARITY,
                         onClick = { sort = SortOption.POPULARITY },
                         label = {
                             Text(stringResource(id = R.string.filter_sort_popularity), fontFamily = interFont)
                         },
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
+                    )
+                    FilterChip(
+                        selected = sort == SortOption.ADDED,
+                        onClick = { sort = SortOption.ADDED },
+                        label = {
+                            Text(stringResource(id = R.string.filter_sort_added), fontFamily = interFont)
+                        },
+                        modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
                     )
                     FilterChip(
                         selected = sort == SortOption.TITLE,
@@ -182,14 +196,15 @@ fun HomeFilterSheet(
                         label = {
                             Text(stringResource(id = R.string.filter_sort_title), fontFamily = interFont)
                         },
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
                     )
                     FilterChip(
                         selected = sort == SortOption.AUTHOR,
                         onClick = { sort = SortOption.AUTHOR },
                         label = {
                             Text(stringResource(id = R.string.filter_sort_author), fontFamily = interFont)
-                        }
+                        },
+                        modifier = Modifier.padding(end = 8.dp, bottom = 4.dp)
                     )
                 }
 

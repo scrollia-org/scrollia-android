@@ -37,7 +37,8 @@
     <string name="filter_section_genre">Genre</string>
     <string name="filter_section_sort">Sort by</string>
     <string name="filter_option_all">All</string>
-    <string name="filter_sort_popularity">Popularity</string>
+    <string name="filter_sort_popularity">Most read</string>
+    <string name="filter_sort_added">Just added</string>
     <string name="filter_sort_title">Title A–Z</string>
     <string name="filter_sort_author">Author A–Z</string>
     <string name="filter_apply">Apply</string>

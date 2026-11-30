@@ -18,12 +18,25 @@ package org.scrollia.app.ui.screens.home.viewmodels
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.scrollia.app.api.BookAPI
 import org.scrollia.app.api.models.Book
 import org.scrollia.app.api.models.CategoryInfo
+import org.scrollia.app.database.library.LibraryDao
+import org.scrollia.app.database.progress.ProgressDao
 import org.scrollia.app.helpers.PageResult
 import org.scrollia.app.helpers.PagedState
 import org.scrollia.app.helpers.Paginator
@@ -32,19 +45,6 @@ import org.scrollia.app.helpers.SearchController
 import org.scrollia.app.helpers.SearchState
 import org.scrollia.app.helpers.book.BookCoverCache
 import org.scrollia.app.helpers.book.BookLanguage
-import org.scrollia.app.database.library.LibraryDao
-import org.scrollia.app.database.progress.ProgressDao
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
 sealed class UserAction {
     data object SearchIconClicked : UserAction()
@@ -58,8 +58,12 @@ sealed class UserAction {
     ) : UserAction()
 }
 
-enum class SortOption {
-    POPULARITY, TITLE, AUTHOR
+/** Values match GET /books?sort= (popular | title | author | added). */
+enum class SortOption(val apiValue: String) {
+    POPULARITY("popular"),
+    ADDED("added"),
+    TITLE("title"),
+    AUTHOR("author")
 }
 
 @HiltViewModel
@@ -83,6 +87,10 @@ class HomeViewModel @Inject constructor(
     var genreOptions by mutableStateOf<List<CategoryInfo>?>(null)
         private set
 
+    // Catalog languages from GET /site (ordered by edition count); empty until loaded.
+    var languageOptions by mutableStateOf<List<BookLanguage>>(emptyList())
+        private set
+
     val filtersActive: Boolean
         get() = language.value != BookLanguage.AllBooks ||
                 genre != null || sortOption != SortOption.POPULARITY
@@ -94,21 +102,18 @@ class HomeViewModel @Inject constructor(
     private val catalog = Paginator(
         scope = viewModelScope,
         idOf = Book::id,
-        // Sorted client-side over all loaded items (the backend has no sort params).
-        arrange = { books ->
-            when (sortOption) {
-                SortOption.TITLE -> books.sortedBy { it.title.lowercase() }
-                SortOption.AUTHOR -> books.sortedBy {
-                    it.authors.firstOrNull()?.name?.lowercase() ?: ""
-                }
-                SortOption.POPULARITY -> books
-            }
-        }
+        // Ordering comes from the API (?sort=); keep page order as returned.
+        arrange = { it }
     ) { page ->
         // Only delay the first page, to show the shimmer instead of a flicker when Home
         // opens straight after the welcome screen.
         if (page == 1L) delay(400L)
-        bookAPI.getAllBooks(page, language.value, genre).map { bookSet ->
+        bookAPI.getAllBooks(
+            page = page,
+            bookLanguage = language.value,
+            topic = genre,
+            sort = sortOption.apiValue
+        ).map { bookSet ->
             PageResult(
                 items = bookSet.books.filter {
                     it.formats.applicationepubzip != null && it.id !in HIDDEN_BOOK_IDS
@@ -129,9 +134,11 @@ class HomeViewModel @Inject constructor(
     val searchState: StateFlow<SearchState<Book>> = search.state
 
     private var genresRequested = false
+    private var siteRequested = false
 
     init {
         catalog.loadNext()
+        loadSiteLanguages()
         loadGenres()
         // Room flows re-emit on every progress write, so the rail is current when the user
         // comes back from the reader.
@@ -170,6 +177,7 @@ class HomeViewModel @Inject constructor(
     fun onNetworkAvailable() {
         catalog.retryAfterReconnect()
         search.retryAfterReconnect()
+        if (languageOptions.isEmpty() && !siteRequested) loadSiteLanguages()
         if (genreOptions == null && !genresRequested) loadGenres()
     }
 
@@ -179,7 +187,8 @@ class HomeViewModel @Inject constructor(
             UserAction.SearchIconClicked -> search.open()
             is UserAction.TextFieldInput -> search.onTextChange(userAction.text)
             is UserAction.ApplyFilters -> {
-                val changed = userAction.language != language.value ||
+                val languageChanged = userAction.language != language.value
+                val changed = languageChanged ||
                         userAction.genre != genre || userAction.sortOption != sortOption
                 if (!changed) return
                 _language.value = userAction.language
@@ -188,9 +197,25 @@ class HomeViewModel @Inject constructor(
                 )
                 genre = userAction.genre
                 sortOption = userAction.sortOption
+                if (languageChanged) loadGenres()
                 catalog.reset()
                 catalog.loadNext()
             }
+        }
+    }
+
+    private fun loadSiteLanguages() {
+        siteRequested = true
+        viewModelScope.launch {
+            val site = bookAPI.getSite().getOrNull()
+            languageOptions = site?.languages
+                ?.entries
+                ?.sortedByDescending { it.value }
+                ?.mapNotNull { (code, _) ->
+                    BookLanguage.fromIso(code).takeUnless { it == BookLanguage.AllBooks }
+                }
+                .orEmpty()
+            siteRequested = languageOptions.isNotEmpty()
         }
     }
 
@@ -198,7 +223,9 @@ class HomeViewModel @Inject constructor(
         genresRequested = true
         viewModelScope.launch {
             // Null hides the genre filter section.
-            genreOptions = bookAPI.getCategories().getOrNull()?.filter { it.count > 0 }
+            genreOptions = bookAPI.getCategories(language.value)
+                .getOrNull()
+                ?.filter { it.count > 0 }
             genresRequested = genreOptions != null
         }
     }
@@ -208,8 +235,7 @@ class HomeViewModel @Inject constructor(
             PreferenceUtil.PREFERRED_BOOK_LANG_STR,
             BookLanguage.AllBooks.isoCode
         )
-        return BookLanguage.getAllLanguages().find { it.isoCode == isoCode }
-            ?: BookLanguage.AllBooks
+        return BookLanguage.fromIso(isoCode)
     }
 
     private companion object {

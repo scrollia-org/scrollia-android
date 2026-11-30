@@ -101,7 +101,7 @@ import org.scrollia.app.ui.theme.literataFont
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import java.util.Locale
+import org.scrollia.app.helpers.book.BookLanguage
 
 
 @Composable
@@ -366,7 +366,7 @@ private fun EditionSelector(
             onExpandedChange = { expanded = it }
         ) {
             OutlinedTextField(
-                value = languageEndonym(selectedEdition.languages.firstOrNull() ?: ""),
+                value = BookLanguage.endonym(selectedEdition.languages.firstOrNull() ?: ""),
                 onValueChange = {},
                 readOnly = true,
                 singleLine = true,
@@ -384,7 +384,7 @@ private fun EditionSelector(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = languageEndonym(edition.languages.firstOrNull() ?: ""),
+                                text = BookLanguage.endonym(edition.languages.firstOrNull() ?: ""),
                                 fontFamily = interFont
                             )
                         },
@@ -397,15 +397,6 @@ private fun EditionSelector(
             }
         }
     }
-}
-
-/** Language name in its own language (endonym), e.g. "Español"/"English". */
-private fun languageEndonym(code: String): String = when (code.lowercase()) {
-    "es" -> "Español"
-    "en" -> "English"
-    else -> Locale.forLanguageTag(code)
-        .getDisplayLanguage(Locale.forLanguageTag(code))
-        .replaceFirstChar { it.uppercase() }
 }
 
 @Composable

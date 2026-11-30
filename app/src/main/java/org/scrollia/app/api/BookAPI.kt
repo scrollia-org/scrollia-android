@@ -17,10 +17,12 @@
 package org.scrollia.app.api
 
 import android.content.Context
+import android.util.Log
 import org.scrollia.app.BuildConfig
 import org.scrollia.app.api.models.BookSet
 import org.scrollia.app.api.models.CategoryInfo
 import org.scrollia.app.api.models.ExtraInfo
+import org.scrollia.app.api.models.SiteInfo
 import org.scrollia.app.helpers.book.BookLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -52,8 +54,14 @@ import kotlin.coroutines.suspendCoroutine
  */
 class BookAPI(context: Context) {
 
+    private companion object {
+        const val TAG = "BookAPI"
+    }
+
     // Scrollia backend for the curated public-domain catalog.
     private val baseApiUrl = "https://api.scrollia.org/books"
+    private val siteApiUrl = "https://api.scrollia.org/site"
+    private val readsApiUrl = "https://api.scrollia.org/reads"
     private val extraInfoUrl = "https://api.scrollia.org/extra-info"
     private val categoriesApiUrl = "https://api.scrollia.org/categories"
 
@@ -80,17 +88,16 @@ class BookAPI(context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * This function fetches all the books from the API.
-     * @param page The page number of the books to fetch.
-     * @param bookLanguage The language of the books to fetch.
-     * @return A Result object containing the BookSet if the request was successful, or an exception if it failed.
+     * Fetches a page of catalog books.
+     * @param sort API sort: popular | title | author | added (same as GET /books).
      */
     suspend fun getAllBooks(
         page: Long,
         bookLanguage: BookLanguage = BookLanguage.AllBooks,
-        topic: String? = null
+        topic: String? = null,
+        sort: String = "popular"
     ): Result<BookSet> {
-        var url = "${baseApiUrl}?page=$page"
+        var url = "${baseApiUrl}?page=$page&sort=$sort"
         if (bookLanguage != BookLanguage.AllBooks) {
             url += "&languages=${bookLanguage.isoCode}"
         }
@@ -99,6 +106,34 @@ class BookAPI(context: Context) {
         }
         val request = Request.Builder().get().url(url).build()
         return makeApiRequest(request)
+    }
+
+    /** Catalog languages and work count from GET /site. */
+    suspend fun getSite(): Result<SiteInfo> {
+        val request = Request.Builder().get().url(siteApiUrl).build()
+        return makeApiRequest(request, SiteInfo.serializer())
+    }
+
+    /**
+     * Anonymous open beacon for “most read” (GET /reads/{id}).
+     * Fire-and-forget: failures are ignored; never blocks reading.
+     */
+    fun recordRead(editionId: Int) {
+        if (editionId <= 0) return
+        val request = Request.Builder()
+            .get()
+            .url("$readsApiUrl/$editionId")
+            .header("Cache-Control", "no-store")
+            .build()
+        okHttpClient.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                Log.d(TAG, "read beacon failed for $editionId: ${e.message}")
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                response.close()
+            }
+        })
     }
 
     /**
@@ -130,8 +165,14 @@ class BookAPI(context: Context) {
      * [HttpStatusException] (404 on backends without the endpoint) or
      * [MalformedResponseException] otherwise.
      */
-    suspend fun getCategories(): Result<List<CategoryInfo>> {
-        val request = Request.Builder().get().url(categoriesApiUrl).build()
+    suspend fun getCategories(
+        bookLanguage: BookLanguage = BookLanguage.AllBooks
+    ): Result<List<CategoryInfo>> {
+        var url = categoriesApiUrl
+        if (bookLanguage != BookLanguage.AllBooks) {
+            url += "?languages=${bookLanguage.isoCode}"
+        }
+        val request = Request.Builder().get().url(url).build()
         return makeApiRequest(request, ListSerializer(CategoryInfo.serializer()))
     }
 

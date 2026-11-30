@@ -134,6 +134,7 @@ fun HomeScreen(navController: NavController, networkStatus: NetworkObserver.Stat
         currentLanguage = viewModel.language.value,
         currentGenre = viewModel.genre,
         currentSort = viewModel.sortOption,
+        languageOptions = viewModel.languageOptions,
         genreOptions = viewModel.genreOptions,
         onApply = { language, genre, sort ->
             viewModel.onAction(UserAction.ApplyFilters(language, genre, sort))
