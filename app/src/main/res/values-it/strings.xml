@@ -141,6 +141,8 @@
     <string name="reader_settings_justify_desc">Margini uniformi, con sillabazione automatica</string>
     <string name="reader_settings_keep_screen_on">Mantieni lo schermo acceso</string>
     <string name="reader_settings_keep_screen_on_desc">Lo schermo non si spegnerà mentre un libro è aperto</string>
+    <string name="reader_settings_progress_line">Linea di avanzamento del capitolo</string>
+    <string name="reader_settings_progress_line_desc">Una linea sottile in alto mostra a che punto sei del capitolo</string>
     <string name="reader_settings_orientation">Orientamento</string>
     <string name="reader_orientation_system">Auto</string>
     <string name="reader_orientation_portrait">Verticale</string>

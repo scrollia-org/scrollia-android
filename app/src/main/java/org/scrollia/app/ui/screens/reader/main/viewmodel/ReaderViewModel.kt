@@ -86,6 +86,8 @@ data class ReaderScreenState(
     val readingMode: ReadingMode = ReadingMode.SCROLL,
     // On unless the reader explicitly disables it.
     val keepScreenOn: Boolean = true,
+    // Chapter progress line above the text; on unless the reader hides it.
+    val showProgressLine: Boolean = true,
     val orientation: ReaderOrientation = ReaderOrientation.System,
     val searchQuery: String = "",
     /** Query that produced [searchHits]; empty until the first search finishes. */
@@ -189,6 +191,9 @@ class ReaderViewModel @Inject constructor(
                     ),
                     keepScreenOn = preferenceUtil.getBoolean(
                         PreferenceUtil.READER_KEEP_SCREEN_ON_BOOL, true
+                    ),
+                    showProgressLine = preferenceUtil.getBoolean(
+                        PreferenceUtil.READER_PROGRESS_LINE_BOOL, true
                     ),
                     orientation = ReaderOrientation.getById(
                         preferenceUtil.getString(
@@ -705,6 +710,11 @@ class ReaderViewModel @Inject constructor(
     fun setKeepScreenOn(keepOn: Boolean) {
         preferenceUtil.putBoolean(PreferenceUtil.READER_KEEP_SCREEN_ON_BOOL, keepOn)
         _state.update { it.copy(keepScreenOn = keepOn) }
+    }
+
+    fun setShowProgressLine(show: Boolean) {
+        preferenceUtil.putBoolean(PreferenceUtil.READER_PROGRESS_LINE_BOOL, show)
+        _state.update { it.copy(showProgressLine = show) }
     }
 
     fun setOrientation(orientation: ReaderOrientation) {

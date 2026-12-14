@@ -28,10 +28,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,6 +127,7 @@ fun ReaderScreen(
             onReaderThemeChanged = onReaderThemeChanged,
             onJustifyChanged = { viewModel.setJustifyText(it) },
             onKeepScreenOnChanged = { viewModel.setKeepScreenOn(it) },
+            onShowProgressLineChanged = { viewModel.setShowProgressLine(it) },
             onReadingModeChanged = { viewModel.setReadingMode(it) },
             onOrientationChanged = { viewModel.setOrientation(it) },
         )
@@ -205,13 +203,16 @@ fun ReaderScreen(
                     } else {
                         Box(modifier = Modifier.fillMaxSize()) {
                             chaptersContent(paddingValues)
-                            ReaderProgressLine(
-                                progress = state.chapterScrollPercent,
-                                state = state,
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .windowInsetsPadding(WindowInsets.displayCutout)
-                            )
+                            if (state.showProgressLine) {
+                                // Flush with the top edge: the cutout inset stays reserved even
+                                // with the bars hidden, and a full-width line can run under the
+                                // camera without hiding anything.
+                                ReaderProgressLine(
+                                    progress = state.chapterScrollPercent,
+                                    state = state,
+                                    modifier = Modifier.align(Alignment.TopCenter)
+                                )
+                            }
                         }
                     }
                 }

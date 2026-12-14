@@ -74,6 +74,7 @@ fun ReaderSettingsSheet(
     onReaderThemeChanged: (ReaderTheme) -> Unit,
     onJustifyChanged: (Boolean) -> Unit,
     onKeepScreenOnChanged: (Boolean) -> Unit,
+    onShowProgressLineChanged: (Boolean) -> Unit,
     onReadingModeChanged: (ReadingMode) -> Unit,
     onOrientationChanged: (ReaderOrientation) -> Unit,
 ) {
@@ -241,6 +242,14 @@ fun ReaderSettingsSheet(
                 descriptionRes = R.string.reader_settings_keep_screen_on_desc,
                 checked = state.keepScreenOn,
                 onCheckedChange = onKeepScreenOnChanged,
+                theme = theme,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            SwitchRow(
+                titleRes = R.string.reader_settings_progress_line,
+                descriptionRes = R.string.reader_settings_progress_line_desc,
+                checked = state.showProgressLine,
+                onCheckedChange = onShowProgressLineChanged,
                 theme = theme,
                 modifier = Modifier.padding(top = 16.dp)
             )

@@ -127,6 +127,8 @@
     <string name="reader_settings_justify_desc">Marges régulières, avec césure automatique</string>
     <string name="reader_settings_keep_screen_on">Garder l’écran allumé</string>
     <string name="reader_settings_keep_screen_on_desc">L’écran ne s’éteint pas tant qu’un livre est ouvert</string>
+    <string name="reader_settings_progress_line">Ligne de progression du chapitre</string>
+    <string name="reader_settings_progress_line_desc">Une fine ligne en haut indique où vous en êtes dans le chapitre</string>
     <string name="reader_settings_orientation">Orientation</string>
     <string name="reader_orientation_system">Auto</string>
     <string name="reader_orientation_portrait">Portrait</string>
