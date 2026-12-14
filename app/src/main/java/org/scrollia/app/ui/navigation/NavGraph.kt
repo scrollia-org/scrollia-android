@@ -82,6 +82,11 @@ fun NavGraph(
                 navArgument(BOOK_ID_ARG_KEY) {
                     type = NavType.StringType
                 },
+                navArgument(BOOK_LANG_ARG_KEY) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
             enterTransition = { enterTransition() },
             exitTransition = { exitTransition() },
@@ -89,7 +94,8 @@ fun NavGraph(
             popExitTransition = { popExitTransition() },
         ) { backStackEntry ->
             val bookId = backStackEntry.arguments!!.getString(BOOK_ID_ARG_KEY)!!
-            BookDetailScreen(bookId, navController)
+            val lang = backStackEntry.arguments!!.getString(BOOK_LANG_ARG_KEY)
+            BookDetailScreen(bookId, navController, preferredLanguage = lang)
         }
 
         /** Library Screen */

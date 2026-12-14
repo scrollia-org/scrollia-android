@@ -17,13 +17,18 @@
 package org.scrollia.app.ui.navigation
 
 const val BOOK_ID_ARG_KEY = "bookId"
+const val BOOK_LANG_ARG_KEY = "lang"
 const val LIBRARY_ITEM_ID_ARG_KEY = "libraryItemId"
 
 sealed class Screens(val route: String) {
 
-    data object BookDetailScreen : Screens("book_detail_screen/{$BOOK_ID_ARG_KEY}") {
-        fun withBookId(id: String): String {
-            return this.route.replace("{$BOOK_ID_ARG_KEY}", id)
+    data object BookDetailScreen : Screens(
+        "book_detail_screen/{$BOOK_ID_ARG_KEY}?lang={$BOOK_LANG_ARG_KEY}"
+    ) {
+        fun withBookId(id: String, lang: String? = null): String {
+            val base = "book_detail_screen/$id"
+            val normalized = lang?.substringBefore('-')?.takeIf { it.isNotBlank() }
+            return if (normalized == null) base else "$base?lang=$normalized"
         }
     }
 

@@ -26,6 +26,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Scrollia.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,6 +37,17 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="scrollia_lc_shortcut" />
+            </intent-filter>
+
+            <!-- App Links: shared book.html opens the work detail when Scrollia is installed. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="scrollia.org"
+                    android:path="/book.html" />
             </intent-filter>
 
             <meta-data

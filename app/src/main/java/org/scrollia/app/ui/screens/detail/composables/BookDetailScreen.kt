@@ -115,7 +115,9 @@ import java.net.URI
 
 @Composable
 fun BookDetailScreen(
-    bookId: String, navController: NavController
+    bookId: String,
+    navController: NavController,
+    preferredLanguage: String? = null,
 ) {
     val context = LocalContext.current
     val viewModel: BookDetailViewModel = hiltViewModel()
@@ -163,9 +165,11 @@ fun BookDetailScreen(
                             })
                         } else {
                             BookDetailContents(
+                                bookId = bookId,
                                 viewModel = viewModel,
                                 navController = navController,
                                 snackBarHostState = snackBarHostState,
+                                preferredLanguage = preferredLanguage,
                                 onShareReady = { shareAction = it }
                             )
                         }
@@ -178,9 +182,11 @@ fun BookDetailScreen(
 
 @Composable
 private fun BookDetailContents(
+    bookId: String,
     viewModel: BookDetailViewModel,
     navController: NavController,
     snackBarHostState: SnackbarHostState,
+    preferredLanguage: String? = null,
     onShareReady: ((() -> Unit)?) -> Unit,
 ) {
     val view = LocalView.current
@@ -196,10 +202,27 @@ private fun BookDetailContents(
     // The selected edition decides what gets downloaded and opened.
     val editions = book.editions
     var selectedEditionId by rememberSaveable { mutableStateOf<Int?>(null) }
-    if (selectedEditionId == null && editions.isNotEmpty()) {
-        val deviceLang = LocalLocale.current.platformLocale.language
-        selectedEditionId =
-            editions.firstOrNull { deviceLang in it.languages }?.id ?: book.id
+    val deviceLang = LocalLocale.current.platformLocale.language
+    val linkLang = preferredLanguage?.substringBefore('-')?.takeIf { it.isNotBlank() }
+    // App Links (and share) may reopen the same work with another lang while
+    // this screen is still on the back stack — honour preferredLanguage then.
+    LaunchedEffect(linkLang, editions) {
+        if (editions.isEmpty()) return@LaunchedEffect
+        val fromLink = linkLang?.let { lang ->
+            editions.firstOrNull { lang in it.languages }?.id
+        }
+        if (fromLink != null) {
+            selectedEditionId = fromLink
+            return@LaunchedEffect
+        }
+        if (selectedEditionId != null) return@LaunchedEffect
+        val requestedId = bookId.toIntOrNull()
+        selectedEditionId = when {
+            requestedId != null && editions.any { it.id == requestedId } ->
+                requestedId
+            else ->
+                editions.firstOrNull { deviceLang in it.languages }?.id ?: book.id
+        }
     }
     val displayBook = remember(book, selectedEditionId) {
         book.withEdition(selectedEditionId)

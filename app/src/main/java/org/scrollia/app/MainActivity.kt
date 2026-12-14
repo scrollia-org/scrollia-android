@@ -16,6 +16,7 @@
 
 package org.scrollia.app
 
+import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
 import android.util.Log
@@ -25,17 +26,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import org.scrollia.app.helpers.NetworkObserver
 import org.scrollia.app.ui.screens.main.MainScreen
 import org.scrollia.app.ui.screens.settings.viewmodels.SettingsViewModel
 import org.scrollia.app.ui.theme.AdjustEdgeToEdge
 import org.scrollia.app.ui.theme.ScrolliaTheme
 import org.scrollia.app.ui.theme.applySystemBarStyle
-import dagger.hilt.android.AndroidEntryPoint
-import androidx.compose.runtime.getValue
 
 
 @AndroidEntryPoint
@@ -44,6 +46,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var networkObserver: NetworkObserver
     lateinit var settingsViewModel: SettingsViewModel
     private lateinit var mainViewModel: MainViewModel
+    /** Bumps on every VIEW intent so Compose re-handles App Links while singleTop. */
+    private val launchIntent = mutableStateOf<Pair<Int, Intent?>>(0 to null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         networkObserver = NetworkObserver(applicationContext)
         settingsViewModel = ViewModelProvider(this)[SettingsViewModel::class.java]
         mainViewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        launchIntent.value = 1 to intent
 
         // Install splash screen before setting content.
         installSplashScreen().setKeepOnScreenCondition {
@@ -76,15 +81,23 @@ class MainActivity : AppCompatActivity() {
                     val status by networkObserver.observe().collectAsState(
                         initial = NetworkObserver.Status.Unavailable
                     )
+                    val (intentNonce, currentIntent) = launchIntent.value
 
                     MainScreen(
-                        intent = intent,
+                        intent = currentIntent ?: intent,
+                        intentNonce = intentNonce,
                         startDestination = startDestination,
                         networkStatus = status
                     )
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        launchIntent.value = (launchIntent.value.first + 1) to intent
     }
 
     override fun onResume() {

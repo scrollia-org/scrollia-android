@@ -39,8 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,10 +59,10 @@ import org.scrollia.app.MainViewModel
 import org.scrollia.app.helpers.NetworkObserver
 import org.scrollia.app.ui.navigation.BottomBarScreen
 import org.scrollia.app.ui.navigation.NavGraph
+import org.scrollia.app.ui.navigation.Screens
 import org.scrollia.app.ui.screens.reader.main.activities.ReaderActivity
 import org.scrollia.app.ui.screens.reader.main.activities.ReaderConstants
 import org.scrollia.app.ui.theme.interFont
-import androidx.compose.runtime.getValue
 
 /**
  * Padding for the bottom navigation bar.
@@ -74,6 +73,7 @@ val bottomNavPadding = 70.dp
 @Composable
 fun MainScreen(
     intent: Intent,
+    intentNonce: Int = 0,
     startDestination: String,
     networkStatus: NetworkObserver.Status,
 ) {
@@ -90,13 +90,7 @@ fun MainScreen(
             networkStatus = networkStatus
         )
 
-        val shouldHandleShortCut = remember { mutableStateOf(false) }
-        LaunchedEffect(key1 = true) {
-            shouldHandleShortCut.value = true
-        }
-        if (shouldHandleShortCut.value) {
-            HandleShortcutIntent(intent, navController)
-        }
+        HandleLaunchIntent(intent, intentNonce, navController)
     }
 }
 
@@ -178,19 +172,37 @@ private fun CustomBottomNavigationItem(
 }
 
 @Composable
-private fun HandleShortcutIntent(intent: Intent, navController: NavController) {
+private fun HandleLaunchIntent(
+    intent: Intent,
+    intentNonce: Int,
+    navController: NavController,
+) {
     val context = LocalContext.current
-    val data = intent.data
-    if (data != null && data.scheme == MainViewModel.LAUNCHER_SHORTCUT_SCHEME) {
-        val libraryItemId = intent.getIntExtra(MainViewModel.LC_SC_LIBRARY_ITEM_ID, -100)
-        if (libraryItemId != -100) {
-            val readerIntent = Intent(context, ReaderActivity::class.java)
-            readerIntent.putExtra(ReaderConstants.EXTRA_LIBRARY_ITEM_ID, libraryItemId)
-            context.startActivity(readerIntent)
-            return
-        }
-        if (intent.getBooleanExtra(MainViewModel.LC_SC_BOOK_LIBRARY, false)) {
-            navController.navigateToTab(BottomBarScreen.Library.route)
+    LaunchedEffect(intentNonce, intent.dataString) {
+        val data = intent.data ?: return@LaunchedEffect
+        when {
+            data.scheme == MainViewModel.LAUNCHER_SHORTCUT_SCHEME -> {
+                val libraryItemId = intent.getIntExtra(MainViewModel.LC_SC_LIBRARY_ITEM_ID, -100)
+                if (libraryItemId != -100) {
+                    val readerIntent = Intent(context, ReaderActivity::class.java)
+                    readerIntent.putExtra(ReaderConstants.EXTRA_LIBRARY_ITEM_ID, libraryItemId)
+                    context.startActivity(readerIntent)
+                    return@LaunchedEffect
+                }
+                if (intent.getBooleanExtra(MainViewModel.LC_SC_BOOK_LIBRARY, false)) {
+                    navController.navigateToTab(BottomBarScreen.Library.route)
+                }
+            }
+            data.scheme == "https"
+                && data.host == "scrollia.org"
+                && data.path == "/book.html" -> {
+                val bookId = data.getQueryParameter("id")?.takeIf { it.all(Char::isDigit) }
+                    ?: return@LaunchedEffect
+                val lang = data.getQueryParameter("lang")
+                navController.navigate(Screens.BookDetailScreen.withBookId(bookId, lang)) {
+                    launchSingleTop = true
+                }
+            }
         }
     }
 }
