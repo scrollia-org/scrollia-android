@@ -764,13 +764,3 @@ fun MiddleBarPreview(modifier: Modifier = Modifier) {
         onButtonClick = {}
     )
 }
-
-/*
-@Composable
-@Preview(showBackground = true)
-fun BookDetailScreenPreview() {
-    BookDetailScreen(
-        bookId = "0",
-        navController = rememberNavController(),
-    )
-}*/

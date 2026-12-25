@@ -104,20 +104,16 @@ object Utils {
     /**
      * Check if the device is running on MIUI.
      *
-     * By default, HyperOS is excluded from the check.
-     * If you want to include HyperOS in the check, set excludeHyperOS to false.
-     *
-     * @param excludeHyperOS Whether to exclude HyperOS
-     * @return True if the device is running on MIUI, false otherwise
+     * @return True if the device is running on MIUI (HyperOS excluded), false otherwise
      */
-    fun isMiui(excludeHyperOS: Boolean = true): Boolean {
+    fun isMiui(): Boolean {
         // Return false if the device is not from Xiaomi, Redmi, or POCO.
         val brand = Build.BRAND.lowercase()
         if (!setOf("xiaomi", "redmi", "poco").contains(brand)) return false
         // Check if the device is running on MIUI and not HyperOS.
         val isMiui = !getProperty("ro.miui.ui.version.name").isNullOrBlank()
         val isHyperOS = !getProperty("ro.mi.os.version.name").isNullOrBlank()
-        return isMiui && (!excludeHyperOS || !isHyperOS)
+        return isMiui && !isHyperOS
     }
 
     // Private function to get the property value from build.prop.

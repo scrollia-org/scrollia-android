@@ -125,7 +125,6 @@ import org.scrollia.app.helpers.getActivity
 import org.scrollia.app.helpers.isScrollingUp
 import org.scrollia.app.helpers.weakHapticFeedback
 import org.scrollia.app.ui.common.CustomTopAppBar
-import org.scrollia.app.ui.common.NoBooksAvailable
 import org.scrollia.app.ui.navigation.BottomBarScreen
 import org.scrollia.app.ui.navigation.Screens
 import org.scrollia.app.ui.screens.library.viewmodels.LibrarySort

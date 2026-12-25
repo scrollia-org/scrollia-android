@@ -32,21 +32,14 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -136,112 +129,13 @@ fun SettingItem(icon: ImageVector, mainText: String, subText: String, onClick: (
     }
 }
 
-@Composable
-fun SettingItemWIthSwitch(
-    icon: ImageVector,
-    mainText: String,
-    subText: String,
-    switchState: State<Boolean>,
-    onCheckChange: (Boolean) -> Unit
-) {
-    val view = LocalView.current
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
-        ),
-        modifier = Modifier
-            .padding(bottom = 8.dp)
-            .fillMaxWidth()
-            .wrapContentHeight(),
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(vertical = 10.dp, horizontal = 14.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = "",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text(
-                        text = mainText,
-                        fontFamily = interFont,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = subText,
-                        fontFamily = interFont,
-                        color = Color.Gray,
-                        fontSize = 13.sp,
-                        lineHeight = 1.3.em,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Switch(
-                checked = switchState.value,
-                onCheckedChange = {
-                    view.weakHapticFeedback()
-                    onCheckChange(it)
-                },
-                thumbContent = if (switchState.value) {
-                    {
-                        Icon(
-                            imageVector = Icons.Filled.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
-                    }
-                } else {
-                    null
-                },
-            )
-        }
-    }
-}
-
-
 @Preview(showBackground = true)
 @Composable
 private fun Preview() {
-    Column {
-        SettingItem(
-            icon = Icons.Filled.Favorite,
-            mainText = "Main Text",
-            subText = "Sub Text",
-            onClick = {}
-        )
-        SettingItemWIthSwitch(
-            icon = Icons.Filled.Notifications,
-            mainText = "Main Text",
-            subText = "Sub Text",
-            switchState = remember { mutableStateOf(false) },
-            onCheckChange = {}
-        )
-    }
-
+    SettingItem(
+        icon = Icons.Filled.Favorite,
+        mainText = "Main Text",
+        subText = "Sub Text",
+        onClick = {}
+    )
 }

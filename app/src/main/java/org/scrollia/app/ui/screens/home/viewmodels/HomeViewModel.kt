@@ -102,9 +102,8 @@ class HomeViewModel @Inject constructor(
 
     private val catalog = Paginator(
         scope = viewModelScope,
-        idOf = Book::id,
         // Ordering comes from the API (?sort=); keep page order as returned.
-        arrange = { it }
+        idOf = Book::id
     ) { page ->
         // Only delay the first page, to show the shimmer instead of a flicker when Home
         // opens straight after the welcome screen.

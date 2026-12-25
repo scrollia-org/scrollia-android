@@ -58,8 +58,7 @@ fun BookDetailTopUI(
     title: String,
     authors: String,
     imageData: Any?,
-    currentThemeMode: ThemeMode,
-    progressText: String? = null
+    currentThemeMode: ThemeMode
 ) {
     val context = LocalContext.current
     Box(
@@ -138,18 +137,6 @@ fun BookDetailTopUI(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
 
-                if (!progressText.isNullOrBlank()) {
-                    Text(
-                        text = progressText,
-                        modifier = Modifier.padding(start = 12.dp, end = 8.dp),
-                        fontSize = 15.sp,
-                        fontFamily = interFont,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
                 Spacer(modifier = Modifier.height(50.dp))
             }
         }

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -106,9 +105,7 @@ fun CustomTopAppBar(headerText: String, onBackButtonClicked: () -> Unit) {
             Row(
                 modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
             ) {
-                TopBarActionItem(
-                    icon = Icons.AutoMirrored.Outlined.ArrowBack, onclick = onBackButtonClicked
-                )
+                BackButton(onClick = onBackButtonClicked)
                 Spacer(modifier = Modifier.weight(1f))
             }
         }
@@ -119,48 +116,7 @@ fun CustomTopAppBar(headerText: String, onBackButtonClicked: () -> Unit) {
 }
 
 @Composable
-fun CustomTopAppBar(
-    headerText: String,
-    actionIcon: ImageVector,
-    onBackButtonClicked: () -> Unit,
-    onActionClicked: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)
-            .windowInsetsPadding(WindowInsets.statusBars)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Text(
-                text = headerText,
-                modifier = Modifier.padding(bottom = 16.dp),
-                color = MaterialTheme.colorScheme.onBackground,
-                fontStyle = MaterialTheme.typography.headlineMedium.fontStyle,
-                fontFamily = frauncesFont,
-                fontSize = 24.sp
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
-            ) {
-                TopBarActionItem(
-                    icon = Icons.AutoMirrored.Outlined.ArrowBack, onclick = onBackButtonClicked
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                TopBarActionItem(
-                    icon = actionIcon, onclick = onActionClicked
-                )
-            }
-        }
-        HorizontalDivider(
-            thickness = 2.dp, color = MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp)
-        )
-    }
-
-}
-
-@Composable
-private fun TopBarActionItem(icon: ImageVector, onclick: () -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
     val view = LocalView.current
     Box(
         modifier = Modifier
@@ -169,11 +125,11 @@ private fun TopBarActionItem(icon: ImageVector, onclick: () -> Unit) {
             .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
             .clickable {
                 view.weakHapticFeedback()
-                onclick()
+                onClick()
             }
     ) {
         Icon(
-            imageVector = icon,
+            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
             contentDescription = stringResource(id = R.string.back_button_desc),
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(10.dp)
@@ -187,10 +143,5 @@ private fun TopAppBarsPV() {
     Column(Modifier.fillMaxSize()) {
         CustomTopAppBar(headerText = "Something", iconRes = R.drawable.ic_nav_library)
         CustomTopAppBar(headerText = "Something", onBackButtonClicked = {})
-        CustomTopAppBar(
-            headerText = "Something",
-            actionIcon = Icons.Default.Create,
-            onBackButtonClicked = {},
-            onActionClicked = {})
     }
 }
