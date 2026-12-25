@@ -140,6 +140,7 @@ import kotlinx.coroutines.launch
 import me.saket.swipe.SwipeAction
 import me.saket.swipe.SwipeableActionsBox
 import java.io.File
+import android.content.Context
 
 /** Narrowest shelf cell: two columns on phones, three or four on tablets. */
 private val ShelfCellMinWidth = 150.dp
@@ -169,24 +170,12 @@ fun LibraryScreen(navController: NavController) {
                 onComplete = {
                     // Hide dialog and show success message.
                     showImportDialog.value = false
-                    coroutineScope.launch {
-                        snackBarHostState.showSnackbar(
-                            message = context.getString(R.string.epub_imported),
-                            actionLabel = context.getString(R.string.ok),
-                            duration = SnackbarDuration.Short
-                        )
-                    }
+                    coroutineScope.launch { snackBarHostState.showMessage(context, R.string.epub_imported) }
                 },
                 onError = {
                     // Hide dialog and show error message.
                     showImportDialog.value = false
-                    coroutineScope.launch {
-                        snackBarHostState.showSnackbar(
-                            message = context.getString(R.string.error),
-                            actionLabel = context.getString(R.string.ok),
-                            duration = SnackbarDuration.Short
-                        )
-                    }
+                    coroutineScope.launch { snackBarHostState.showMessage(context, R.string.error) }
                 }
             )
         }
@@ -557,13 +546,7 @@ private fun LibraryLazyItem(
                     if (fileDeleted) {
                         viewModel.deleteItemFromDB(item)
                     } else {
-                        coroutineScope.launch {
-                            snackBarHostState.showSnackbar(
-                                message = context.getString(R.string.error),
-                                actionLabel = context.getString(R.string.ok),
-                                duration = SnackbarDuration.Short
-                            )
-                        }
+                        coroutineScope.launch { snackBarHostState.showMessage(context, R.string.error) }
                     }
                 },
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -692,55 +675,39 @@ private fun LibraryCard(
                     expanded = showMenu.value,
                     onDismissRequest = { showMenu.value = false }
                 ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(id = R.string.library_details_button),
-                                fontFamily = interFont
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(imageVector = Icons.Outlined.Info, contentDescription = null)
-                        },
-                        onClick = {
-                            showMenu.value = false
-                            onDetailsClick()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(id = R.string.share),
-                                fontFamily = interFont
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(imageVector = Icons.Outlined.Share, contentDescription = null)
-                        },
-                        onClick = {
-                            showMenu.value = false
-                            onShareClick()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(id = R.string.library_delete_button),
-                                fontFamily = interFont
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(imageVector = Icons.Outlined.Delete, contentDescription = null)
-                        },
-                        onClick = {
-                            showMenu.value = false
-                            onDeleteClick()
-                        }
-                    )
+                    LibraryMenuItem(R.string.library_details_button, Icons.Outlined.Info) {
+                        showMenu.value = false
+                        onDetailsClick()
+                    }
+                    LibraryMenuItem(R.string.share, Icons.Outlined.Share) {
+                        showMenu.value = false
+                        onShareClick()
+                    }
+                    LibraryMenuItem(R.string.library_delete_button, Icons.Outlined.Delete) {
+                        showMenu.value = false
+                        onDeleteClick()
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun LibraryMenuItem(labelRes: Int, icon: ImageVector, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text = stringResource(id = labelRes), fontFamily = interFont) },
+        leadingIcon = { Icon(imageVector = icon, contentDescription = null) },
+        onClick = onClick
+    )
+}
+
+private suspend fun SnackbarHostState.showMessage(context: Context, messageRes: Int) {
+    showSnackbar(
+        message = context.getString(messageRes),
+        actionLabel = context.getString(R.string.ok),
+        duration = SnackbarDuration.Short
+    )
 }
 
 /** Sort chips above the list, using the same visual language as the Home filter sheet. */

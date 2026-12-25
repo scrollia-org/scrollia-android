@@ -181,46 +181,15 @@ fun HomeFilterSheet(
 
                     FilterSectionHeader(titleRes = R.string.filter_section_sort)
                     ChipRow {
-                        FilterChip(
-                            selected = sort == SortOption.POPULARITY,
-                            onClick = { sort = SortOption.POPULARITY },
-                            label = {
-                                Text(
-                                    stringResource(id = R.string.filter_sort_popularity),
-                                    fontFamily = interFont
-                                )
-                            }
-                        )
-                        FilterChip(
-                            selected = sort == SortOption.ADDED,
-                            onClick = { sort = SortOption.ADDED },
-                            label = {
-                                Text(
-                                    stringResource(id = R.string.filter_sort_added),
-                                    fontFamily = interFont
-                                )
-                            }
-                        )
-                        FilterChip(
-                            selected = sort == SortOption.TITLE,
-                            onClick = { sort = SortOption.TITLE },
-                            label = {
-                                Text(
-                                    stringResource(id = R.string.filter_sort_title),
-                                    fontFamily = interFont
-                                )
-                            }
-                        )
-                        FilterChip(
-                            selected = sort == SortOption.AUTHOR,
-                            onClick = { sort = SortOption.AUTHOR },
-                            label = {
-                                Text(
-                                    stringResource(id = R.string.filter_sort_author),
-                                    fontFamily = interFont
-                                )
-                            }
-                        )
+                        SortOption.entries.forEach { option ->
+                            FilterChip(
+                                selected = sort == option,
+                                onClick = { sort = option },
+                                label = {
+                                    Text(stringResource(id = sortLabel(option)), fontFamily = interFont)
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -263,6 +232,13 @@ fun HomeFilterSheet(
             }
         }
     }
+}
+
+private fun sortLabel(sort: SortOption): Int = when (sort) {
+    SortOption.POPULARITY -> R.string.filter_sort_popularity
+    SortOption.ADDED -> R.string.filter_sort_added
+    SortOption.TITLE -> R.string.filter_sort_title
+    SortOption.AUTHOR -> R.string.filter_sort_author
 }
 
 /**
