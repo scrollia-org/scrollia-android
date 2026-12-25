@@ -50,10 +50,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -120,36 +122,31 @@ private fun SettingsSectionHeader(titleRes: Int) {
     )
 }
 
+/** Theme choices in the order the dialog lists them. */
+private val themeOptions =
+    listOf(ThemeMode.Light, ThemeMode.Dark, ThemeMode.Amoled, ThemeMode.Auto)
+
+private fun themeLabel(theme: ThemeMode): Int = when (theme) {
+    ThemeMode.Light -> R.string.theme_option_light
+    ThemeMode.Dark -> R.string.theme_option_dark
+    ThemeMode.Amoled -> R.string.theme_option_amoled
+    ThemeMode.Auto -> R.string.theme_option_system
+}
+
 @Composable
 private fun AppearanceOptionsUI(viewModel: SettingsViewModel) {
-    val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
 
-    // Display settings for the theme
-    val appThemeState = viewModel.theme.observeAsState(initial = ThemeMode.Auto)
-    val selectedAppTheme = when (appThemeState.value) {
-        ThemeMode.Light -> stringResource(id = R.string.theme_option_light)
-        ThemeMode.Dark -> stringResource(id = R.string.theme_option_dark)
-        ThemeMode.Amoled -> stringResource(id = R.string.theme_option_amoled)
-        else -> stringResource(id = R.string.theme_option_system)
-    }
+    val appTheme = viewModel.theme.observeAsState(initial = ThemeMode.Auto).value
     val appThemeDialog = remember { mutableStateOf(false) }
-    val appThemeRadioOpts = listOf(
-        stringResource(id = R.string.theme_option_light),
-        stringResource(id = R.string.theme_option_dark),
-        stringResource(id = R.string.theme_option_amoled),
-        stringResource(id = R.string.theme_option_system)
-    )
-    val (selectedOption, onOptionSelected) = remember(selectedAppTheme) {
-        mutableStateOf(selectedAppTheme)
-    }
+    var selectedTheme by remember(appTheme) { mutableStateOf(appTheme) }
 
     Column(modifier = Modifier.padding(horizontal = 14.dp)) {
         SettingsSectionHeader(titleRes = R.string.settings_section_appearance)
         SettingItem(
             icon = ImageVector.vectorResource(id = R.drawable.ic_theme_palette),
             mainText = stringResource(id = R.string.theme_setting),
-            subText = selectedAppTheme,
+            subText = stringResource(id = themeLabel(appTheme)),
             onClick = { appThemeDialog.value = true }
         )
     }
@@ -167,20 +164,20 @@ private fun AppearanceOptionsUI(viewModel: SettingsViewModel) {
                 modifier = Modifier.selectableGroup(),
                 verticalArrangement = Arrangement.Center,
             ) {
-                appThemeRadioOpts.forEach { text ->
+                themeOptions.forEach { option ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)
                             .selectable(
-                                selected = (text == selectedOption),
-                                onClick = { onOptionSelected(text) },
+                                selected = (option == selectedTheme),
+                                onClick = { selectedTheme = option },
                                 role = Role.RadioButton,
                             ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
-                            selected = (text == selectedOption),
+                            selected = (option == selectedTheme),
                             onClick = null,
                             colors = RadioButtonDefaults.colors(
                                 selectedColor = MaterialTheme.colorScheme.primary,
@@ -190,7 +187,7 @@ private fun AppearanceOptionsUI(viewModel: SettingsViewModel) {
                             ),
                         )
                         Text(
-                            text = text,
+                            text = stringResource(id = themeLabel(option)),
                             modifier = Modifier.padding(start = 16.dp),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontFamily = interFont
@@ -202,24 +199,7 @@ private fun AppearanceOptionsUI(viewModel: SettingsViewModel) {
             FilledTonalButton(
                 onClick = {
                     appThemeDialog.value = false
-
-                    when (selectedOption) {
-                        context.getString(R.string.theme_option_light) -> {
-                            viewModel.setTheme(ThemeMode.Light, systemDark)
-                        }
-
-                        context.getString(R.string.theme_option_dark) -> {
-                            viewModel.setTheme(ThemeMode.Dark, systemDark)
-                        }
-
-                        context.getString(R.string.theme_option_amoled) -> {
-                            viewModel.setTheme(ThemeMode.Amoled, systemDark)
-                        }
-
-                        context.getString(R.string.theme_option_system) -> {
-                            viewModel.setTheme(ThemeMode.Auto, systemDark)
-                        }
-                    }
+                    viewModel.setTheme(selectedTheme, systemDark)
                 }, colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
