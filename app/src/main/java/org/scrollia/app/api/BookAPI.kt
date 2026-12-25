@@ -23,9 +23,7 @@ import org.scrollia.app.api.models.BookSet
 import org.scrollia.app.api.models.CategoryInfo
 import org.scrollia.app.api.models.ExtraInfo
 import org.scrollia.app.api.models.SiteInfo
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -41,7 +39,6 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 
 /**
@@ -58,11 +55,7 @@ class BookAPI(context: Context) {
     }
 
     // Scrollia backend for the curated public-domain catalog.
-    private val baseApiUrl = "https://api.scrollia.org/books"
-    private val siteApiUrl = "https://api.scrollia.org/site"
-    private val readsApiUrl = "https://api.scrollia.org/reads"
-    private val extraInfoUrl = "https://api.scrollia.org/extra-info"
-    private val categoriesApiUrl = "https://api.scrollia.org/categories"
+    private val apiUrl = "https://api.scrollia.org"
 
     private val okHttpClient by lazy {
         // Create an OkHttpClient with a cache and a network interceptor.
@@ -78,7 +71,7 @@ class BookAPI(context: Context) {
             val logging = HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BODY
             }
-            okHttpBuilder.addInterceptor(logging).build()
+            okHttpBuilder.addInterceptor(logging)
         }
         // Finally build the OkHttpClient.
         okHttpBuilder.build()
@@ -97,22 +90,18 @@ class BookAPI(context: Context) {
         topic: String? = null,
         sort: String = "popular"
     ): Result<BookSet> {
-        var url = "${baseApiUrl}?page=$page&sort=$sort"
+        var url = "$apiUrl/books?page=$page&sort=$sort"
         if (languages.isNotEmpty()) {
             url += "&languages=${languages.joinToString(",")}"
         }
         if (!topic.isNullOrEmpty()) {
             url += "&topic=$topic"
         }
-        val request = Request.Builder().get().url(url).build()
-        return makeApiRequest(request)
+        return getBooks(url)
     }
 
     /** Catalog languages and work count from GET /site. */
-    suspend fun getSite(): Result<SiteInfo> {
-        val request = Request.Builder().get().url(siteApiUrl).build()
-        return makeApiRequest(request, SiteInfo.serializer())
-    }
+    suspend fun getSite(): Result<SiteInfo> = get("$apiUrl/site", SiteInfo.serializer())
 
     /**
      * Anonymous open beacon for “most read” (GET /reads/{id}).
@@ -122,7 +111,7 @@ class BookAPI(context: Context) {
         if (editionId <= 0) return
         val request = Request.Builder()
             .get()
-            .url("$readsApiUrl/$editionId")
+            .url("$apiUrl/reads/$editionId")
             .header("Cache-Control", "no-store")
             .build()
         okHttpClient.newCall(request).enqueue(object : Callback {
@@ -142,11 +131,7 @@ class BookAPI(context: Context) {
      * @return A Result object containing the BookSet if the request was successful, or an exception if it failed.
      */
     suspend fun searchBooks(query: String): Result<BookSet> {
-        val encodedString = withContext(Dispatchers.IO) {
-            URLEncoder.encode(query, "UTF-8")
-        }
-        val request = Request.Builder().get().url("${baseApiUrl}?search=$encodedString").build()
-        return makeApiRequest(request)
+        return getBooks("$apiUrl/books?search=${encode(query)}")
     }
 
     /**
@@ -155,8 +140,7 @@ class BookAPI(context: Context) {
      * @return A Result object containing the BookSet if the request was successful, or an exception if it failed.
      */
     suspend fun getBookById(bookId: String): Result<BookSet> {
-        val request = Request.Builder().get().url("${baseApiUrl}?ids=$bookId").build()
-        return makeApiRequest(request)
+        return getBooks("$apiUrl/books?ids=$bookId")
     }
 
     /**
@@ -168,26 +152,27 @@ class BookAPI(context: Context) {
     suspend fun getCategories(
         languages: Set<String> = emptySet()
     ): Result<List<CategoryInfo>> {
-        var url = categoriesApiUrl
+        var url = "$apiUrl/categories"
         if (languages.isNotEmpty()) {
             url += "?languages=${languages.joinToString(",")}"
         }
-        val request = Request.Builder().get().url(url).build()
-        return makeApiRequest(request, ListSerializer(CategoryInfo.serializer()))
+        return get(url, ListSerializer(CategoryInfo.serializer()))
     }
 
-    private suspend fun makeApiRequest(request: Request): Result<BookSet> =
-        makeApiRequest(request, BookSet.serializer()) { response, bookSet ->
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
+
+    private suspend fun getBooks(url: String): Result<BookSet> =
+        get(url, BookSet.serializer()) { response, bookSet ->
             bookSet.copy(isCached = response.cacheResponse != null)
         }
 
     /** Cancelling the caller cancels the HTTP call. */
-    private suspend fun <T> makeApiRequest(
-        request: Request,
+    private suspend fun <T> get(
+        url: String,
         serializer: KSerializer<T>,
         decorate: (Response, T) -> T = { _, value -> value }
     ): Result<T> = suspendCancellableCoroutine { continuation ->
-        val call = okHttpClient.newCall(request)
+        val call = okHttpClient.newCall(Request.Builder().get().url(url).build())
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
@@ -218,31 +203,11 @@ class BookAPI(context: Context) {
     // Fetches extra info (cover image, page count, description) for a book
     // from the Scrollia backend, which proxies/enriches metadata server-side
     // so no third-party API key ships inside the APK.
-    suspend fun getExtraInfo(bookName: String): ExtraInfo? = suspendCoroutine { continuation ->
-        val encodedName = URLEncoder.encode(bookName, "UTF-8")
-        val request = Request.Builder().get().url("$extraInfoUrl?title=$encodedName").build()
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                continuation.resume(null)
-                e.printStackTrace()
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use {
-                    val extraInfo = runCatching {
-                        json.decodeFromString(
-                            ExtraInfo.serializer(),
-                            response.body!!.string()
-                        ).copy(isCached = response.cacheResponse != null)
-                    }.getOrNull()
-                    // Treat an all-empty payload as "no data".
-                    continuation.resume(
-                        extraInfo?.takeUnless {
-                            it.coverImage.isEmpty() && it.pageCount == 0 && it.description.isEmpty()
-                        }
-                    )
-                }
-            }
-        })
-    }
+    suspend fun getExtraInfo(bookName: String): ExtraInfo? =
+        get("$apiUrl/extra-info?title=${encode(bookName)}", ExtraInfo.serializer()) { response, info ->
+            info.copy(isCached = response.cacheResponse != null)
+        }.getOrNull()?.takeUnless {
+            // Treat an all-empty payload as "no data".
+            it.coverImage.isEmpty() && it.pageCount == 0 && it.description.isEmpty()
+        }
 }
