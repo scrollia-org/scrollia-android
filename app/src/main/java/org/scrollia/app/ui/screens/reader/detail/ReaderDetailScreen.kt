@@ -39,12 +39,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -61,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -91,6 +87,7 @@ import org.scrollia.app.helpers.weakHapticFeedback
 import org.scrollia.app.ui.common.AiMark
 import org.scrollia.app.ui.common.CustomTopAppBar
 import org.scrollia.app.ui.common.ProgressDots
+import org.scrollia.app.ui.common.ReadingProgress
 import org.scrollia.app.ui.common.RecoverableError
 import org.scrollia.app.ui.common.simpleVerticalScrollbar
 import org.scrollia.app.ui.screens.reader.main.activities.ReaderActivity
@@ -349,8 +346,9 @@ private fun DetailHeader(
                 )
             }
             if (progressData != null) {
-                DetailProgress(
-                    progressData = progressData,
+                ReadingProgress(
+                    progress = progressData,
+                    percentRes = R.string.progress_percent_read,
                     modifier = Modifier
                         .padding(top = 14.dp)
                         .widthIn(max = 240.dp)
@@ -397,51 +395,6 @@ private fun DetailHeader(
                     fontSize = 15.sp
                 )
             }
-        }
-    }
-}
-
-/** Same progress grammar as the Library and "Continue reading": thin line + %, or Finished. */
-@Composable
-private fun DetailProgress(progressData: ProgressData, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (progressData.finished) {
-            Icon(
-                imageVector = Icons.Outlined.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(14.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = stringResource(id = R.string.library_finished),
-                fontFamily = interFont,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            LinearProgressIndicator(
-                progress = { progressData.progress.coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(2.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                trackColor = MaterialTheme.colorScheme.outlineVariant,
-                strokeCap = StrokeCap.Butt,
-                gapSize = 0.dp,
-                drawStopIndicator = {}
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(
-                    id = R.string.progress_percent_read, progressData.progressPercent()
-                ),
-                fontFamily = interFont,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

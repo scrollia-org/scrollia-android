@@ -49,7 +49,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
@@ -67,7 +66,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,7 +90,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -125,6 +122,7 @@ import org.scrollia.app.helpers.getActivity
 import org.scrollia.app.helpers.isScrollingUp
 import org.scrollia.app.helpers.weakHapticFeedback
 import org.scrollia.app.ui.common.CustomTopAppBar
+import org.scrollia.app.ui.common.ReadingProgress
 import org.scrollia.app.ui.navigation.BottomBarScreen
 import org.scrollia.app.ui.navigation.Screens
 import org.scrollia.app.ui.screens.library.viewmodels.LibrarySort
@@ -644,7 +642,7 @@ private fun LibraryCard(
         }
 
         if (progress != null && (progress.finished || progress.progressPercent() > 0)) {
-            LibraryProgress(
+            ReadingProgress(
                 progress = progress,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -773,49 +771,6 @@ private fun LibrarySortRow(sort: LibrarySort, onSortSelected: (LibrarySort) -> U
                         fontFamily = interFont
                     )
                 }
-            )
-        }
-    }
-}
-
-/** Discreet progress: a thin line with a percentage, or a Finished marker. */
-@Composable
-private fun LibraryProgress(progress: ProgressData, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (progress.finished) {
-            Icon(
-                imageVector = Icons.Outlined.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(14.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = stringResource(id = R.string.library_finished),
-                fontFamily = interFont,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            LinearProgressIndicator(
-                progress = { progress.progress.coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(2.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                trackColor = MaterialTheme.colorScheme.outlineVariant,
-                strokeCap = StrokeCap.Butt,
-                gapSize = 0.dp,
-                drawStopIndicator = {}
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(id = R.string.progress_percent, progress.progressPercent()),
-                fontFamily = interFont,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

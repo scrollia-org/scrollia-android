@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,14 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import org.scrollia.app.R
 import org.scrollia.app.helpers.weakHapticFeedback
+import org.scrollia.app.ui.common.ProgressLabel
+import org.scrollia.app.ui.common.ProgressLine
 import org.scrollia.app.ui.screens.home.viewmodels.ContinueReadingItem
 import org.scrollia.app.ui.screens.reader.main.activities.ReaderActivity
 import org.scrollia.app.ui.screens.reader.main.activities.ReaderConstants
@@ -144,27 +143,16 @@ private fun ContinueReadingCard(
             }
         }
         if (item.progressPercent > 0) {
-            LinearProgressIndicator(
-                progress = { item.progress.coerceIn(0f, 1f) },
+            ProgressLine(
+                progress = item.progress,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    .height(2.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                trackColor = MaterialTheme.colorScheme.outlineVariant,
-                strokeCap = StrokeCap.Butt,
-                gapSize = 0.dp,
-                drawStopIndicator = {}
             )
-            Row(modifier = Modifier.padding(top = 4.dp)) {
-                Text(
-                    text = stringResource(id = R.string.progress_percent, item.progressPercent),
-                    fontFamily = interFont,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            ProgressLabel(
+                text = stringResource(id = R.string.progress_percent, item.progressPercent),
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
         Text(
             text = item.title,
