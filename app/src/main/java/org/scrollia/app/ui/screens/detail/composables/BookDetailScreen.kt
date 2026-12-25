@@ -64,7 +64,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -181,6 +180,20 @@ fun BookDetailScreen(
         })
 }
 
+/** What the main button does for the selected edition. */
+private enum class BookAction(val labelRes: Int) {
+    DOWNLOAD(R.string.download_book_button),
+    CANCEL(R.string.cancel),
+    RETRY(R.string.download_retry),
+    READ(R.string.read_book_button)
+}
+
+private val activeDownloadStatuses = setOf(
+    DownloadManager.STATUS_PENDING,
+    DownloadManager.STATUS_RUNNING,
+    DownloadManager.STATUS_PAUSED
+)
+
 @Composable
 private fun BookDetailContents(
     bookId: String,
@@ -280,9 +293,6 @@ private fun BookDetailContents(
         } else {
             ""
         }
-        var buttonText by remember { mutableStateOf("") }
-        var progressState by remember { mutableFloatStateOf(0f) }
-        var showProgressBar by remember { mutableStateOf(false) }
         val downloads by viewModel.bookDownloader.downloads.collectAsState()
         val downloadInfo = downloads[displayBook.id]
 
@@ -290,33 +300,23 @@ private fun BookDetailContents(
             viewModel.reFetchLibraryItem(displayBook.id) {}
         }
 
-        LaunchedEffect(state.bookLibraryItem, displayBook.id, downloadInfo) {
-            val active = downloadInfo?.status in listOf(
-                DownloadManager.STATUS_PENDING,
-                DownloadManager.STATUS_RUNNING,
-                DownloadManager.STATUS_PAUSED
-            )
-            showProgressBar = active
-            progressState = downloadInfo?.progress ?: 0f
-            buttonText = when {
-                active -> context.getString(R.string.cancel)
-                downloadInfo?.status == DownloadManager.STATUS_FAILED ->
-                    context.getString(R.string.download_retry)
-                state.bookLibraryItem != null -> context.getString(R.string.read_book_button)
-                else -> context.getString(R.string.download_book_button)
-            }
+        val action = when {
+            downloadInfo?.status in activeDownloadStatuses -> BookAction.CANCEL
+            downloadInfo?.status == DownloadManager.STATUS_FAILED -> BookAction.RETRY
+            state.bookLibraryItem != null -> BookAction.READ
+            else -> BookAction.DOWNLOAD
         }
 
         MiddleBar(
             bookLang = BookUtils.getLanguagesAsString(displayBook.languages),
             pageCount = pageCount,
             downloadCount = Utils.prettyCount(displayBook.downloadCount),
-            progressValue = progressState,
-            buttonText = buttonText,
-            showProgressBar = showProgressBar
+            progressValue = downloadInfo?.progress ?: 0f,
+            buttonText = stringResource(id = action.labelRes),
+            showProgressBar = action == BookAction.CANCEL
         ) {
-            when (buttonText) {
-                context.getString(R.string.read_book_button) -> {
+            when (action) {
+                BookAction.READ -> {
                     /**
                      *  Library item could be null if we reload the screen
                      *  while some download was running, in that case we'll
@@ -342,8 +342,7 @@ private fun BookDetailContents(
                     }
                 }
 
-                context.getString(R.string.download_book_button),
-                context.getString(R.string.download_retry) -> {
+                BookAction.DOWNLOAD, BookAction.RETRY -> {
                     view.weakHapticFeedback()
                     viewModel.downloadBook(displayBook)
                     coroutineScope.launch {
@@ -353,7 +352,7 @@ private fun BookDetailContents(
                     }
                 }
 
-                context.getString(R.string.cancel) -> {
+                BookAction.CANCEL -> {
                     viewModel.bookDownloader.cancelDownload(
                         viewModel.bookDownloader.getRunningDownload(displayBook.id)?.downloadId
                     )
@@ -675,25 +674,13 @@ private fun BookDetailTopBar(
     onBackClicked: () -> Unit,
     onShareClicked: (() -> Unit)?,
 ) {
-    val view = LocalView.current
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .padding(start = 22.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
-                .clickable {
-                    view.weakHapticFeedback()
-                    onBackClicked()
-                }
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = stringResource(id = R.string.back_button_desc),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(14.dp)
-            )
-        }
+        RoundIconButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(id = R.string.back_button_desc),
+            onClick = onBackClicked,
+            modifier = Modifier.padding(start = 22.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)
+        )
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -709,26 +696,41 @@ private fun BookDetailTopBar(
         Spacer(modifier = Modifier.weight(1f))
 
         if (onShareClicked != null) {
-            Box(
-                modifier = Modifier
-                    .padding(start = 8.dp, end = 22.dp, top = 16.dp, bottom = 16.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
-                    .clickable {
-                        view.weakHapticFeedback()
-                        onShareClicked()
-                    }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Share,
-                    contentDescription = stringResource(id = R.string.share),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(14.dp)
-                )
-            }
+            RoundIconButton(
+                icon = Icons.Outlined.Share,
+                contentDescription = stringResource(id = R.string.share),
+                onClick = onShareClicked,
+                modifier = Modifier.padding(start = 8.dp, end = 22.dp, top = 16.dp, bottom = 16.dp)
+            )
         } else {
             Spacer(modifier = Modifier.width(70.dp))
         }
+    }
+}
+
+@Composable
+private fun RoundIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val view = LocalView.current
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
+            .clickable {
+                view.weakHapticFeedback()
+                onClick()
+            }
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(14.dp)
+        )
     }
 }
 
