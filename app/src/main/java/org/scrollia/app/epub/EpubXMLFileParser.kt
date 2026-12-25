@@ -380,17 +380,4 @@ class EpubXMLFileParser(
             is HtmlSpan.Tag -> name == "br" || children.any { it.isNotBlank() }
         }
     }
-
-    private fun Node.toHtmlSpan(): HtmlSpan {
-        return when (this) {
-            is TextNode -> HtmlSpan.Text(this.wholeText)
-            is Element -> HtmlSpan.Tag(
-                name = this.tagName(),
-                attributes = this.attributes().associate { it.key to it.value },
-                children = this.childNodes().map { it.toHtmlSpan() }
-            )
-
-            else -> HtmlSpan.Text("")
-        }
-    }
 }

@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.em
 import org.scrollia.app.epub.models.HtmlSpan
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 
 fun String.asAnnotatedString(collapseWhitespace: Boolean = true): AnnotatedString {
     val document = Jsoup.parseBodyFragment(this)
@@ -36,10 +39,10 @@ fun String.asAnnotatedString(collapseWhitespace: Boolean = true): AnnotatedStrin
     return spans.asAnnotatedString(collapseWhitespace)
 }
 
-private fun org.jsoup.nodes.Node.toHtmlSpan(): HtmlSpan {
+internal fun Node.toHtmlSpan(): HtmlSpan {
     return when (this) {
-        is org.jsoup.nodes.TextNode -> HtmlSpan.Text(this.wholeText)
-        is org.jsoup.nodes.Element -> HtmlSpan.Tag(
+        is TextNode -> HtmlSpan.Text(this.wholeText)
+        is Element -> HtmlSpan.Tag(
             name = this.tagName(),
             attributes = this.attributes().associate { it.key to it.value },
             children = this.childNodes().map { it.toHtmlSpan() }
