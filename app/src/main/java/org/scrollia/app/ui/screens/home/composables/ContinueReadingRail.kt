@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -37,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import org.scrollia.app.R
 import org.scrollia.app.helpers.weakHapticFeedback
+import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.common.ProgressLabel
 import org.scrollia.app.ui.common.ProgressLine
 import org.scrollia.app.ui.screens.home.viewmodels.ContinueReadingItem
@@ -60,14 +60,8 @@ fun ContinueReadingRail(
     if (items.isEmpty()) return
     val context = LocalContext.current
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(id = R.string.home_continue_reading)
-                .uppercase(LocalConfiguration.current.locales[0]),
-            fontFamily = interFont,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 1.2.sp,
+        CaptionText(
+            text = stringResource(id = R.string.home_continue_reading),
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 10.dp)
         )
         LazyRow(

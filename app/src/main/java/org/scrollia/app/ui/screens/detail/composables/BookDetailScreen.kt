@@ -100,6 +100,7 @@ import org.scrollia.app.helpers.splitSynopsisNote
 import org.scrollia.app.helpers.weakHapticFeedback
 import org.scrollia.app.ui.common.AiMark
 import org.scrollia.app.ui.common.BookDetailTopUI
+import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.common.NetworkError
 import org.scrollia.app.ui.common.ProgressDots
 import org.scrollia.app.ui.screens.detail.viewmodels.BookDetailViewModel
@@ -509,14 +510,7 @@ private fun EditionSelector(
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 4.dp)
     ) {
-        Text(
-            text = stringResource(id = R.string.detail_select_language).uppercase(),
-            fontFamily = interFont,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            letterSpacing = 1.2.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        CaptionText(text = stringResource(id = R.string.detail_select_language))
         Spacer(modifier = Modifier.height(8.dp))
         ExposedDropdownMenuBox(
             expanded = expanded,

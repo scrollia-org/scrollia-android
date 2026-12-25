@@ -85,6 +85,7 @@ import org.scrollia.app.database.progress.ProgressData
 import org.scrollia.app.helpers.NetworkObserver
 import org.scrollia.app.helpers.weakHapticFeedback
 import org.scrollia.app.ui.common.AiMark
+import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.common.CustomTopAppBar
 import org.scrollia.app.ui.common.ProgressDots
 import org.scrollia.app.ui.common.ReadingProgress
@@ -397,20 +398,6 @@ private fun DetailHeader(
             }
         }
     }
-}
-
-/** Editorial "seal": Inter 500, 12 sp, uppercase, wide tracking (§3). */
-@Composable
-private fun CaptionText(text: String, modifier: Modifier = Modifier, color: Color? = null) {
-    Text(
-        text = text.uppercase(LocalConfiguration.current.locales[0]),
-        fontFamily = interFont,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        letterSpacing = 1.2.sp,
-        color = color ?: MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-    )
 }
 
 @Composable

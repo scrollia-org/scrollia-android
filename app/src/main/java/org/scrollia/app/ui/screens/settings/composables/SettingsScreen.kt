@@ -59,19 +59,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.navigation.NavController
 import org.scrollia.app.MainActivity
 import org.scrollia.app.R
 import org.scrollia.app.helpers.Utils
 import org.scrollia.app.helpers.getActivity
+import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.common.CustomTopAppBar
 import org.scrollia.app.ui.navigation.Screens
 import org.scrollia.app.ui.screens.main.bottomNavPadding
@@ -114,20 +112,10 @@ fun SettingsScreen(navController: NavController) {
     }
 }
 
-/**
- * Section header using the editorial caption style:
- * Inter medium, small, uppercase, and wide tracking.
- * Never gold (tertiary) text — it fails contrast on paper.
- */
 @Composable
 private fun SettingsSectionHeader(titleRes: Int) {
-    Text(
-        text = stringResource(id = titleRes).uppercase(LocalLocale.current.platformLocale),
-        fontFamily = interFont,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 1.2.sp,
+    CaptionText(
+        text = stringResource(id = titleRes),
         modifier = Modifier.padding(start = 18.dp, top = 18.dp, bottom = 6.dp)
     )
 }

@@ -55,7 +55,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +67,7 @@ import org.scrollia.app.R
 import org.scrollia.app.api.models.CategoryInfo
 import org.scrollia.app.helpers.book.BookLanguage
 import org.scrollia.app.helpers.weakHapticFeedback
+import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.screens.categories.composables.BookCategories
 import org.scrollia.app.ui.screens.home.viewmodels.SortOption
 import org.scrollia.app.ui.theme.frauncesFont
@@ -355,13 +355,8 @@ private fun ChipRow(content: @Composable FlowRowScope.() -> Unit) {
 
 @Composable
 private fun FilterSectionHeader(titleRes: Int) {
-    Text(
-        text = stringResource(id = titleRes).uppercase(LocalLocale.current.platformLocale),
-        fontFamily = interFont,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 1.2.sp,
+    CaptionText(
+        text = stringResource(id = titleRes),
         modifier = Modifier.padding(top = 16.dp, bottom = 10.dp)
     )
 }
