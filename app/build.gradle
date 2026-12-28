@@ -50,7 +50,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the real app instead of replacing it and its books.
+            applicationIdSuffix ".debug"
+            // Another API for tests: -PapiUrl=http://127.0.0.1:8000 (with adb reverse).
+            buildConfigField "String", "API_URL", "\"${project.findProperty("apiUrl") ?: "https://api.scrollia.org"}\""
+        }
         release {
+            buildConfigField "String", "API_URL", "\"https://api.scrollia.org\""
             minifyEnabled true
             shrinkResources true
             if (keystorePropertiesFile.exists()) {

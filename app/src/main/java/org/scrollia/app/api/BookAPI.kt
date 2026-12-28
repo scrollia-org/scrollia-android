@@ -55,7 +55,7 @@ class BookAPI(context: Context) {
     }
 
     // Scrollia backend for the curated public-domain catalog.
-    private val apiUrl = "https://api.scrollia.org"
+    private val apiUrl = BuildConfig.API_URL
 
     private val okHttpClient by lazy {
         // Create an OkHttpClient with a cache and a network interceptor.
