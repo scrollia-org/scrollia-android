@@ -1,0 +1,7 @@
+O Scrollia é uma biblioteca de clássicos do domínio público no teu telemóvel. A literatura comum da humanidade em português, inglês, espanhol, francês, alemão, chinês e outras línguas: Austen, Cervantes, Shelley, Palma e o resto da estante.
+
+Transfere um livro e continua a ler sem ligação. Desliza ou vira páginas, ajusta a letra e o espaçamento (com um tipo de letra pensado para a dislexia) e alterna entre Papel, Sépia, Noite e AMOLED. O progresso é guardado em cada livro e podes importar os teus próprios EPUB.
+
+Sem anúncios, sem rastreio e sem necessidade de conta: sem ela, a tua biblioteca e as tuas preferências ficam no dispositivo. Se quiseres, cria uma conta sem email nem palavra-passe para acompanhares os teus livros noutros dispositivos e os comentares.
+
+Baseado no corpus do Project Gutenberg, com edições da Standard Ebooks. Código aberto.

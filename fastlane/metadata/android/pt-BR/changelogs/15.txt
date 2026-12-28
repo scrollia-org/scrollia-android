@@ -1,0 +1,5 @@
+• Conta opcional, sem e-mail nem senha: acompanhe seus livros em outros dispositivos
+• Comentários em cada livro, com votos, denúncia e bloqueio
+• Brilho próprio do leitor, só enquanto você lê
+• Linha fina com seu progresso no capítulo, que você pode ocultar
+• Os links do scrollia.org para um livro abrem no app

@@ -1,0 +1,5 @@
+• Compte facultatif, sans e-mail ni mot de passe : suivez vos livres sur d’autres appareils
+• Commentaires sur chaque livre, avec votes, signalement et blocage
+• Luminosité propre au lecteur, seulement pendant la lecture
+• Fine ligne de progression dans le chapitre, que vous pouvez masquer
+• Les liens de scrollia.org vers un livre s’ouvrent dans l’application

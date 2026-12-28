@@ -1,0 +1,7 @@
+Scrollia es una biblioteca de clásicos de dominio público en tu teléfono. La literatura que comparte la humanidad, en español, inglés, francés, portugués, alemán, chino y más idiomas: Cervantes, Austen, Shelley, Palma y el resto de la estantería.
+
+Descarga un libro y sigue leyendo sin conexión. Desplázate o pasa páginas, ajusta la letra y el espaciado (con una fuente pensada para la dislexia) y cambia entre Papel, Sepia, Nocturno y AMOLED. El progreso se guarda en cada libro y puedes importar tus propios EPUB.
+
+Sin anuncios, sin rastreo y sin necesidad de cuenta: si no la usas, tu biblioteca y tus preferencias se quedan en el dispositivo. Si quieres, crea una cuenta sin correo ni contraseña para seguir tus libros en otros dispositivos y comentarlos.
+
+Basada en el corpus de Project Gutenberg, con ediciones de Standard Ebooks. Código abierto.

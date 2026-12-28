@@ -1,0 +1,5 @@
+• Account facoltativo, senza e-mail né password: segui i tuoi libri su altri dispositivi
+• Commenti su ogni libro, con voti, segnalazioni e blocco
+• Luminosità propria del lettore, solo mentre leggi
+• Linea sottile con i tuoi progressi nel capitolo, che puoi nascondere
+• I link di scrollia.org a un libro si aprono nell’app

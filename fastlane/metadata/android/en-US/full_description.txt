@@ -1,7 +1,7 @@
-Scrollia is a library for discovering and reading public-domain classics in English and Spanish.
+Scrollia is a library of public-domain classics on your phone. Humanity's shared literature in English, Spanish, French, Portuguese, German, Chinese, and more: Austen, Cervantes, Shelley, Palma, and the rest of the shelf.
 
-Download books for offline reading, keep track of your progress, and customize your reading experience with themes, font sizes, and typography options. You can also import your own compatible books.
+Download a book and keep reading offline. Scroll or turn pages, adjust type and spacing (including a dyslexia-friendly font), and switch between Paper, Sepia, Night, and AMOLED. Progress is saved in every book, and you can import your own EPUBs.
 
-No mandatory accounts, no ads, and no advertising profiles. Your library, reading progress, and preferences stay on your device.
+No ads, no tracking, and no account needed: without one, your library and preferences stay on the device. If you like, create an account without an e-mail or password to follow your books on other devices and comment on them.
 
-If you like, create an account without an e-mail or password to follow your books on other devices and comment on them.
+Built on the Project Gutenberg corpus, with editions from Standard Ebooks. Open source.
