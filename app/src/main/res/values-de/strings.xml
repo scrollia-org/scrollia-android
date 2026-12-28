@@ -129,6 +129,9 @@
     <string name="reader_settings_keep_screen_on_desc">Der Bildschirm bleibt an, solange ein Buch geöffnet ist</string>
     <string name="reader_settings_progress_line">Fortschrittslinie des Kapitels</string>
     <string name="reader_settings_progress_line_desc">Eine dünne Linie oben zeigt, wie weit Sie im Kapitel sind</string>
+    <string name="reader_settings_brightness">Helligkeit</string>
+    <string name="reader_settings_brightness_custom">Eigene Helligkeit im Reader</string>
+    <string name="reader_settings_brightness_custom_desc">Nur beim Lesen. Aus: Es gilt die Systemhelligkeit</string>
     <string name="reader_settings_orientation">Ausrichtung</string>
     <string name="reader_orientation_system">Auto</string>
     <string name="reader_orientation_portrait">Hochformat</string>

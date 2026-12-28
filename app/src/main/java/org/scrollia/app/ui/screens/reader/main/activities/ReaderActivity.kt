@@ -95,6 +95,9 @@ class ReaderActivity : AppCompatActivity() {
                     }
                 }
                 LaunchedEffect(state.keepScreenOn) { applyKeepScreenOn(state.keepScreenOn) }
+                LaunchedEffect(state.customBrightness, state.brightness) {
+                    applyBrightness(if (state.customBrightness) state.brightness else null)
+                }
                 LaunchedEffect(state.orientation) {
                     requestedOrientation = state.orientation.activityInfo
                 }
@@ -204,6 +207,13 @@ class ReaderActivity : AppCompatActivity() {
         // Don't leave the process locked after leaving the reader.
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         super.onDestroy()
+    }
+
+    /** Window-only brightness: leaving the reader restores the system value by itself. */
+    private fun applyBrightness(value: Float?) {
+        window.attributes = window.attributes.apply {
+            screenBrightness = value ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
     }
 
     private fun applyKeepScreenOn(keepOn: Boolean) {

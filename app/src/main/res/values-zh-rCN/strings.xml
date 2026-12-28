@@ -128,6 +128,9 @@
     <string name="reader_settings_keep_screen_on_desc">打开图书时屏幕不会自动关闭</string>
     <string name="reader_settings_progress_line">章节进度线</string>
     <string name="reader_settings_progress_line_desc">顶部的细线显示本章的阅读进度</string>
+    <string name="reader_settings_brightness">亮度</string>
+    <string name="reader_settings_brightness_custom">阅读器单独亮度</string>
+    <string name="reader_settings_brightness_custom_desc">仅在阅读时生效。关闭时使用系统亮度</string>
     <string name="reader_settings_orientation">屏幕方向</string>
     <string name="reader_orientation_system">自动</string>
     <string name="reader_orientation_portrait">竖屏</string>

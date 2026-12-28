@@ -43,6 +43,8 @@ class PreferenceUtil(context: Context) {
         const val READER_MODE_STR = "reader_mode"
         const val READER_KEEP_SCREEN_ON_BOOL = "reader_keep_screen_on"
         const val READER_PROGRESS_LINE_BOOL = "reader_progress_line"
+        const val READER_CUSTOM_BRIGHTNESS_BOOL = "reader_custom_brightness"
+        const val READER_BRIGHTNESS_FLOAT = "reader_brightness"
         const val READER_ORIENTATION_STR = "reader_orientation"
 
         // Home screen preference keys

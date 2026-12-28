@@ -129,6 +129,9 @@
     <string name="reader_settings_keep_screen_on_desc">L’écran ne s’éteint pas tant qu’un livre est ouvert</string>
     <string name="reader_settings_progress_line">Ligne de progression du chapitre</string>
     <string name="reader_settings_progress_line_desc">Une fine ligne en haut indique où vous en êtes dans le chapitre</string>
+    <string name="reader_settings_brightness">Luminosité</string>
+    <string name="reader_settings_brightness_custom">Luminosité propre au lecteur</string>
+    <string name="reader_settings_brightness_custom_desc">Seulement pendant la lecture. Désactivée, la luminosité du système s’applique</string>
     <string name="reader_settings_orientation">Orientation</string>
     <string name="reader_orientation_system">Auto</string>
     <string name="reader_orientation_portrait">Portrait</string>

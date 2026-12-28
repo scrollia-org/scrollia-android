@@ -143,6 +143,9 @@
     <string name="reader_settings_keep_screen_on_desc">La pantalla no se apagará mientras haya un libro abierto</string>
     <string name="reader_settings_progress_line">Línea de progreso del capítulo</string>
     <string name="reader_settings_progress_line_desc">Una línea fina arriba muestra cuánto llevas del capítulo</string>
+    <string name="reader_settings_brightness">Brillo</string>
+    <string name="reader_settings_brightness_custom">Brillo propio del lector</string>
+    <string name="reader_settings_brightness_custom_desc">Solo mientras lees. Apagado, se usa el brillo del sistema</string>
     <string name="reader_settings_orientation">Orientación</string>
     <string name="reader_orientation_system">Auto</string>
     <string name="reader_orientation_portrait">Vertical</string>

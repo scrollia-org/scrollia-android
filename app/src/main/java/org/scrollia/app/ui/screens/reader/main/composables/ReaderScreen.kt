@@ -128,6 +128,8 @@ fun ReaderScreen(
             onJustifyChanged = { viewModel.setJustifyText(it) },
             onKeepScreenOnChanged = { viewModel.setKeepScreenOn(it) },
             onShowProgressLineChanged = { viewModel.setShowProgressLine(it) },
+            onCustomBrightnessChanged = { viewModel.setCustomBrightness(it) },
+            onBrightnessChanged = { viewModel.setBrightness(it) },
             onReadingModeChanged = { viewModel.setReadingMode(it) },
             onOrientationChanged = { viewModel.setOrientation(it) },
         )

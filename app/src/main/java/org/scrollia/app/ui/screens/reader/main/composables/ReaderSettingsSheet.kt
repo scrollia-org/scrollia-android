@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.scrollia.app.R
+import org.scrollia.app.ui.screens.reader.main.viewmodel.READER_BRIGHTNESS_MIN
 import org.scrollia.app.ui.screens.reader.main.viewmodel.ReaderFont
 import org.scrollia.app.ui.screens.reader.main.viewmodel.ReaderOrientation
 import org.scrollia.app.ui.screens.reader.main.viewmodel.ReaderScreenState
@@ -58,6 +59,7 @@ private const val FONT_SIZE_STEP = 5
 const val READER_LINE_HEIGHT_MIN = 1.0f
 const val READER_LINE_HEIGHT_MAX = 3.0f
 private const val LINE_HEIGHT_STEP = 0.1f
+private const val BRIGHTNESS_STEP = 0.05f
 
 /**
  * Reading settings. Every control applies live; colors come from the
@@ -75,6 +77,8 @@ fun ReaderSettingsSheet(
     onJustifyChanged: (Boolean) -> Unit,
     onKeepScreenOnChanged: (Boolean) -> Unit,
     onShowProgressLineChanged: (Boolean) -> Unit,
+    onCustomBrightnessChanged: (Boolean) -> Unit,
+    onBrightnessChanged: (Float) -> Unit,
     onReadingModeChanged: (ReadingMode) -> Unit,
     onOrientationChanged: (ReaderOrientation) -> Unit,
 ) {
@@ -204,6 +208,36 @@ fun ReaderSettingsSheet(
                         modifier = Modifier.weight(1f)
                     )
                 }
+            }
+
+            SheetSectionHeader(R.string.reader_settings_brightness, ink)
+            SwitchRow(
+                titleRes = R.string.reader_settings_brightness_custom,
+                descriptionRes = R.string.reader_settings_brightness_custom_desc,
+                checked = state.customBrightness,
+                onCheckedChange = onCustomBrightnessChanged,
+                theme = theme,
+            )
+            if (state.customBrightness) {
+                Slider(
+                    value = state.brightness,
+                    onValueChange = {
+                        val snapped = ((it / BRIGHTNESS_STEP).roundToInt() * BRIGHTNESS_STEP)
+                            .coerceIn(READER_BRIGHTNESS_MIN, 1f)
+                        if (snapped != state.brightness) onBrightnessChanged(snapped)
+                    },
+                    valueRange = READER_BRIGHTNESS_MIN..1f,
+                    steps = ((1f - READER_BRIGHTNESS_MIN) / BRIGHTNESS_STEP).roundToInt() - 1,
+                    colors = readerSliderColors(ink),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                ValueCaption(
+                    text = stringResource(
+                        id = R.string.reader_settings_size_value,
+                        (state.brightness * 100).roundToInt()
+                    ),
+                    ink = ink
+                )
             }
 
             SheetSectionHeader(R.string.reader_settings_orientation, ink)

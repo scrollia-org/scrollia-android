@@ -55,6 +55,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 
+/** Lowest reader brightness: keeps the page readable instead of a black screen. */
+const val READER_BRIGHTNESS_MIN = 0.05f
+
 data class ReaderScreenState(
     // Screen state
     val isLoading: Boolean = true,
@@ -88,6 +91,9 @@ data class ReaderScreenState(
     val keepScreenOn: Boolean = true,
     // Chapter progress line above the text; on unless the reader hides it.
     val showProgressLine: Boolean = true,
+    // Reader-only screen brightness; the system value applies unless customBrightness is on.
+    val customBrightness: Boolean = false,
+    val brightness: Float = 0.5f,
     val orientation: ReaderOrientation = ReaderOrientation.System,
     val searchQuery: String = "",
     /** Query that produced [searchHits]; empty until the first search finishes. */
@@ -195,6 +201,11 @@ class ReaderViewModel @Inject constructor(
                     showProgressLine = preferenceUtil.getBoolean(
                         PreferenceUtil.READER_PROGRESS_LINE_BOOL, true
                     ),
+                    customBrightness = preferenceUtil.getBoolean(
+                        PreferenceUtil.READER_CUSTOM_BRIGHTNESS_BOOL, false
+                    ),
+                    brightness = preferenceUtil.getFloat(PreferenceUtil.READER_BRIGHTNESS_FLOAT, 0.5f)
+                        .coerceIn(READER_BRIGHTNESS_MIN, 1f),
                     orientation = ReaderOrientation.getById(
                         preferenceUtil.getString(
                             PreferenceUtil.READER_ORIENTATION_STR,
@@ -715,6 +726,17 @@ class ReaderViewModel @Inject constructor(
     fun setShowProgressLine(show: Boolean) {
         preferenceUtil.putBoolean(PreferenceUtil.READER_PROGRESS_LINE_BOOL, show)
         _state.update { it.copy(showProgressLine = show) }
+    }
+
+    fun setCustomBrightness(enabled: Boolean) {
+        preferenceUtil.putBoolean(PreferenceUtil.READER_CUSTOM_BRIGHTNESS_BOOL, enabled)
+        _state.update { it.copy(customBrightness = enabled) }
+    }
+
+    fun setBrightness(value: Float) {
+        val clamped = value.coerceIn(READER_BRIGHTNESS_MIN, 1f)
+        preferenceUtil.putFloat(PreferenceUtil.READER_BRIGHTNESS_FLOAT, clamped)
+        _state.update { it.copy(brightness = clamped) }
     }
 
     fun setOrientation(orientation: ReaderOrientation) {
