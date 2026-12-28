@@ -100,6 +100,11 @@ class MainActivity : AppCompatActivity() {
         launchIntent.value = (launchIntent.value.first + 1) to intent
     }
 
+    override fun onStart() {
+        super.onStart()
+        mainViewModel.syncReading()
+    }
+
     override fun onResume() {
         super.onResume()
         settingsViewModel.refreshTheme()

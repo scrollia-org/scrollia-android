@@ -27,6 +27,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import org.scrollia.app.account.AccountRepository
 import org.scrollia.app.database.library.LibraryDao
 import org.scrollia.app.database.progress.ProgressDao
 import org.scrollia.app.ui.navigation.BottomBarScreen
@@ -43,7 +44,8 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val welcomeDataStore: WelcomeDataStore,
     private val libraryDao: LibraryDao,
-    private val progressDao: ProgressDao
+    private val progressDao: ProgressDao,
+    private val accounts: AccountRepository
 ) :
     ViewModel() {
     private val _isLoading: MutableState<Boolean> = mutableStateOf(true)
@@ -65,6 +67,7 @@ class MainViewModel @Inject constructor(
     }
 
     init {
+        viewModelScope.launch { accounts.keepInSync() }
         viewModelScope.launch {
             // Check if user has completed onboarding.
             welcomeDataStore.readOnBoardingState().collect { completed ->
@@ -79,6 +82,9 @@ class MainViewModel @Inject constructor(
             }
         }
     }
+
+    /** Back on screen, perhaps after reading: exchange positions with the account. */
+    fun syncReading() = accounts.syncSoon()
 
     fun buildDynamicShortcuts(
         context: Context,

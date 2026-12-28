@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import org.scrollia.app.account.AccountRepository
 import org.scrollia.app.api.BookAPI
 import org.scrollia.app.database.highlight.Highlight
 import org.scrollia.app.database.highlight.HighlightDao
@@ -115,6 +116,7 @@ class ReaderViewModel @Inject constructor(
     private val epubParser: EpubParser,
     private val bookImporter: BookImporter,
     private val bookAPI: BookAPI,
+    private val accounts: AccountRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -239,6 +241,7 @@ class ReaderViewModel @Inject constructor(
             try {
                 val libraryItem = libraryDao.getItemById(libraryItemId)
                     ?: throw IllegalStateException("Library item not found")
+                accounts.bringPosition(libraryItem)
                 val readerData = progressDao.getReaderData(libraryItemId)
                 val epubBook =
                     epubParser.createLibraryBook(libraryItem.filePath, libraryItem.isImported)
@@ -639,6 +642,9 @@ class ReaderViewModel @Inject constructor(
         )
         progressUpdates.value = ProgressUpdate(libraryItemId, anchor, progress, finished)
     }
+
+    /** Off screen: share the position with the reader's other devices. */
+    fun syncReading() = accounts.syncSoon()
 
     // NonCancellable: a save already in flight must land even if the reader is being closed.
     private suspend fun saveProgress(update: ProgressUpdate) = withContext(NonCancellable + Dispatchers.IO) {

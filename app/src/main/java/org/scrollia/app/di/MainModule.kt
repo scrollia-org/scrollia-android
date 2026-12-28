@@ -18,10 +18,14 @@
 package org.scrollia.app.di
 
 import android.content.Context
+import org.scrollia.app.BuildConfig
+import org.scrollia.app.account.AccountRepository
+import org.scrollia.app.api.AccountApi
 import org.scrollia.app.api.BookAPI
 import org.scrollia.app.database.ScrolliaDatabase
 import org.scrollia.app.database.highlight.HighlightDao
 import org.scrollia.app.database.library.LibraryDao
+import org.scrollia.app.database.progress.ProgressDao
 import org.scrollia.app.epub.EpubParser
 import org.scrollia.app.helpers.PreferenceUtil
 import org.scrollia.app.helpers.book.BookCoverCache
@@ -32,6 +36,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
 
 
@@ -62,6 +69,24 @@ class MainModule {
     @Singleton
     @Provides
     fun providePreferenceUtil(@ApplicationContext context: Context) = PreferenceUtil(context)
+
+    // Optional reader account. ===========================================================
+
+    @Singleton
+    @Provides
+    fun provideAccountRepository(
+        @ApplicationContext context: Context,
+        libraryDao: LibraryDao,
+        progressDao: ProgressDao,
+        epubParser: EpubParser
+    ) = AccountRepository(
+        api = AccountApi(BuildConfig.API_URL),
+        prefs = context.getSharedPreferences("scrollia_account", Context.MODE_PRIVATE),
+        libraryDao = libraryDao,
+        progressDao = progressDao,
+        epubParser = epubParser,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    )
 
     // Network & Books related. ==========================================================
 

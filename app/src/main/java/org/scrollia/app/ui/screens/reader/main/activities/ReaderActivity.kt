@@ -203,6 +203,11 @@ class ReaderActivity : AppCompatActivity() {
         controller.hide(WindowInsetsCompat.Type.displayCutout())
     }
 
+    override fun onStop() {
+        super.onStop()
+        viewModel.syncReading()
+    }
+
     override fun onDestroy() {
         // Don't leave the process locked after leaving the reader.
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
