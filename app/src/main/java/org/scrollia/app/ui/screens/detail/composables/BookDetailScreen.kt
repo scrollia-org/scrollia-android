@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -102,6 +103,8 @@ import org.scrollia.app.ui.common.BookDetailTopUI
 import org.scrollia.app.ui.common.CaptionText
 import org.scrollia.app.ui.common.NetworkError
 import org.scrollia.app.ui.common.ProgressDots
+import org.scrollia.app.ui.navigation.Screens
+import org.scrollia.app.ui.screens.account.CommentsSection
 import org.scrollia.app.ui.screens.detail.viewmodels.BookDetailViewModel
 import org.scrollia.app.ui.theme.frauncesFont
 import org.scrollia.app.ui.theme.interFont
@@ -269,6 +272,7 @@ private fun BookDetailContents(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding()
             .verticalScroll(rememberScrollState())
     ) {
         BookDetailTopUI(
@@ -411,6 +415,13 @@ private fun BookDetailContents(
         } else {
             NoSynopsisUI()
         }
+
+        // The work, whichever its edition: every language shares the conversation.
+        CommentsSection(
+            workId = book.id,
+            onAccount = { navController.navigate(Screens.AccountScreen.route) },
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 24.dp, bottom = 32.dp)
+        )
     }
 }
 
