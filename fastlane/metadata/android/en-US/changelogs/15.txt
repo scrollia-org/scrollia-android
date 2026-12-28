@@ -1,4 +1,5 @@
+• Optional account, without e-mail or password: follow your books on other devices
+• Comments on every book, with votes, reports and blocking
 • Reader brightness of its own, only while you read
 • Thin line with your progress in the chapter, which you can hide
 • scrollia.org links to a book open in the app
-• Internal improvements

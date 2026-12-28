@@ -3,3 +3,5 @@ Scrollia is a library for discovering and reading public-domain classics in Engl
 Download books for offline reading, keep track of your progress, and customize your reading experience with themes, font sizes, and typography options. You can also import your own compatible books.
 
 No mandatory accounts, no ads, and no advertising profiles. Your library, reading progress, and preferences stay on your device.
+
+If you like, create an account without an e-mail or password to follow your books on other devices and comment on them.

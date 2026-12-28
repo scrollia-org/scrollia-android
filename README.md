@@ -15,7 +15,8 @@ Named for the **scroll** — the form that carried the written word for millenni
 - Import your own EPUB books
 - Paper, sepia, night, and AMOLED reading themes
 - Reading progress tracking
-- English and Spanish interface and catalog
+- Optional account, without e-mail or password: follow your books on other devices and comment on them
+- Interface in English, Spanish, French, German, Italian, Portuguese and Chinese
 
 ## Tech Stack
 
@@ -33,6 +34,14 @@ git clone https://github.com/scrollia-org/scrollia-android.git
 cd scrollia-android
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew assembleDebug
+```
+
+Debug builds install beside the released app (`org.scrollia.app.debug`). To use a
+local [scrollia-api](https://github.com/scrollia-org/scrollia-api) from a device:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+./gradlew installDebug -PapiUrl=http://127.0.0.1:8000
 ```
 
 ## Release signing
