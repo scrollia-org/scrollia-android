@@ -135,6 +135,13 @@ class EpubParser {
     }
 
     /**
+     * A book of the library, split into chapters the same way everywhere it is opened: saved
+     * positions depend on it. Scrollia's Chinese editions ignore the table of contents.
+     */
+    suspend fun createLibraryBook(filePath: String, isImported: Boolean): EpubBook =
+        createEpubBook(filePath, shouldUseToc = isImported || peekLanguage(filePath) != "zh")
+
+    /**
      * Loads the content of a chapter.
      *
      * @param filePath The file path of the EPUB file.

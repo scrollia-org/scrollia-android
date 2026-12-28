@@ -86,12 +86,8 @@ class ReaderDetailViewModel @Inject constructor(
                         null
                     }
                 } else null
-                val isInternalChineseBook =
-                    !libraryItem.isImported && epubParser.peekLanguage(libraryItem.filePath) == "zh"
-                val epubBook = epubParser.createEpubBook(
-                    libraryItem.filePath,
-                    shouldUseToc = !isInternalChineseBook
-                )
+                val epubBook =
+                    epubParser.createLibraryBook(libraryItem.filePath, libraryItem.isImported)
                 val parts = splitSynopsisNote(extraInfo?.description.orEmpty())
                 state = state.copy(
                     title = libraryItem.title,

@@ -240,12 +240,8 @@ class ReaderViewModel @Inject constructor(
                 val libraryItem = libraryDao.getItemById(libraryItemId)
                     ?: throw IllegalStateException("Library item not found")
                 val readerData = progressDao.getReaderData(libraryItemId)
-                val isInternalChineseBook =
-                    !libraryItem.isImported && epubParser.peekLanguage(libraryItem.filePath) == "zh"
-                val epubBook = epubParser.createEpubBook(
-                    libraryItem.filePath,
-                    shouldUseToc = !isInternalChineseBook
-                )
+                val epubBook =
+                    epubParser.createLibraryBook(libraryItem.filePath, libraryItem.isImported)
                 val lastIndex = (epubBook.chapters.size - 1).coerceAtLeast(0)
                 val restoreTarget = when {
                     startChapterIndex != null -> ReaderAnchor(
