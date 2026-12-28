@@ -1,0 +1,4 @@
+• Reader brightness of its own, only while you read
+• Thin line with your progress in the chapter, which you can hide
+• scrollia.org links to a book open in the app
+• Internal improvements
