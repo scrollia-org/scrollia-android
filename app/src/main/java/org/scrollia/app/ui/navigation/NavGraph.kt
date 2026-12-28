@@ -26,6 +26,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import org.scrollia.app.helpers.NetworkObserver
+import org.scrollia.app.ui.screens.account.AccountScreen
 import org.scrollia.app.ui.screens.detail.composables.BookDetailScreen
 import org.scrollia.app.ui.screens.home.composables.HomeScreen
 import org.scrollia.app.ui.screens.library.composables.LibraryScreen
@@ -35,6 +36,11 @@ import org.scrollia.app.ui.screens.settings.composables.OSLScreen
 import org.scrollia.app.ui.screens.settings.composables.SettingsScreen
 import org.scrollia.app.ui.screens.welcome.composables.WelcomeScreen
 
+
+/** Pages opened from Settings. */
+private val settingsPages = setOf(
+    Screens.AccountScreen.route, Screens.OSLScreen.route, Screens.AboutScreen.route
+)
 
 @Composable
 fun NavGraph(
@@ -145,12 +151,12 @@ fun NavGraph(
             route = BottomBarScreen.Settings.route,
             enterTransition = { bottomNavEnter() },
             exitTransition = {
-                if (initialState.destination.route == Screens.OSLScreen.route || initialState.destination.route == Screens.AboutScreen.route) {
+                if (initialState.destination.route in settingsPages) {
                     exitTransition()
                 } else bottomNavExit()
             },
             popEnterTransition = {
-                if (initialState.destination.route == Screens.OSLScreen.route || initialState.destination.route == Screens.AboutScreen.route) {
+                if (initialState.destination.route in settingsPages) {
                     popEnterTransition()
                 } else bottomNavPopEnter()
             },
@@ -165,6 +171,17 @@ fun NavGraph(
             popExitTransition = { popExitTransition() },
         ) {
             OSLScreen(navController = navController)
+        }
+
+        /** Account Screen */
+        composable(
+            route = Screens.AccountScreen.route,
+            enterTransition = { enterTransition() },
+            exitTransition = { exitTransition() },
+            popEnterTransition = { popEnterTransition() },
+            popExitTransition = { popExitTransition() },
+        ) {
+            AccountScreen(navController = navController)
         }
 
         /** About Screen */

@@ -107,7 +107,7 @@ fun SettingsScreen(navController: NavController) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 // Ordered by frequency of use: appearance first, legal/about last.
                 AppearanceOptionsUI(viewModel = viewModel)
-                GeneralOptionsUI(snackBarHostState = snackBarHostState)
+                GeneralOptionsUI(navController = navController, snackBarHostState = snackBarHostState)
                 AboutUI(navController = navController)
             }
         }
@@ -219,12 +219,18 @@ private fun AppearanceOptionsUI(viewModel: SettingsViewModel) {
 
 
 @Composable
-private fun GeneralOptionsUI(snackBarHostState: SnackbarHostState) {
+private fun GeneralOptionsUI(navController: NavController, snackBarHostState: SnackbarHostState) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     Column(modifier = Modifier.padding(horizontal = 14.dp)) {
         SettingsSectionHeader(titleRes = R.string.general_settings_header)
+        SettingItem(
+            icon = ImageVector.vectorResource(id = R.drawable.ic_account),
+            mainText = stringResource(id = R.string.account_setting),
+            subText = stringResource(id = R.string.account_setting_desc),
+            onClick = { navController.navigate(Screens.AccountScreen.route) }
+        )
         SettingItem(
             icon = ImageVector.vectorResource(id = R.drawable.ic_book_language),
             mainText = stringResource(id = R.string.default_locale_setting),
